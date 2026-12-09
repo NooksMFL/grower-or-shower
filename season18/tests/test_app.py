@@ -61,7 +61,7 @@ class AppTests(unittest.TestCase):
 
     def test_empty_app_renders_all_entries_without_network(self):
         with patch.object(b.requests, 'request') as request:
-            at = AppTest.from_file(str(ROOT / 'app.py')).run()
+            at = AppTest.from_file(str(ROOT / 'season18_archive.py')).run()
         at.button(key='open_grower').click().run()
         self.assertEqual(list(at.exception), [])
         self.assertEqual(at.metric[0].value, '12')
@@ -77,7 +77,7 @@ class AppTests(unittest.TestCase):
         with patch.object(b,'utcnow',return_value='2026-11-03T12:00:00+00:00'):
             store.save_profile(entry['player_id'],player)
         before=store.backup()
-        at=AppTest.from_file(str(ROOT/'app.py')).run()
+        at=AppTest.from_file(str(ROOT/'season18_archive.py')).run()
         at.button(key='open_grower').click().run()
         self.assertEqual(list(at.exception),[])
         cards=[e.proto.body for e in at.get('html') if 'class="player gos-player"' in e.proto.body]
@@ -89,7 +89,7 @@ class AppTests(unittest.TestCase):
         self.assertEqual(store.backup(),before)
 
     def test_tables_and_backups_do_not_use_broken_frontend_modules(self):
-        at=AppTest.from_file(str(ROOT/'app.py')).run()
+        at=AppTest.from_file(str(ROOT/'season18_archive.py')).run()
         at.button(key='open_grower').click().run()
         self.assertFalse(at.exception)
         self.assertFalse(at.dataframe)
@@ -100,7 +100,7 @@ class AppTests(unittest.TestCase):
         self.assertTrue(any('Competition backup JSON' in e.proto.body for e in at.get('html')))
 
     def test_front_page_choices_and_return_navigation(self):
-        at = AppTest.from_file(str(ROOT / 'app.py')).run()
+        at = AppTest.from_file(str(ROOT / 'season18_archive.py')).run()
         self.assertEqual(at.title[0].value, 'Competitions')
         self.assertEqual(len(tables(at)), 0)
         self.assertEqual({x.label for x in at.button}, {'Grower or Shower', 'Top Boy'})
@@ -113,7 +113,7 @@ class AppTests(unittest.TestCase):
         self.assertFalse(any('Sponsor' in x.label for x in at.button))
 
     def test_top_boy_has_seventeen_entries_and_separate_league_table(self):
-        at = AppTest.from_file(str(ROOT / 'app.py')).run()
+        at = AppTest.from_file(str(ROOT / 'season18_archive.py')).run()
         at.button(key='open_topboy').click().run()
         self.assertEqual(list(at.exception), [])
         table_html = next(m.proto.body for m in at.get('html') if '<table class="tb-league-table"' in m.proto.body)
@@ -136,7 +136,7 @@ class AppTests(unittest.TestCase):
                 store.save_profile(entry['player_id'], p)
             with patch.object(b, 'utcnow', return_value='2026-11-05T12:00:00+00:00'):
                 store.save_profile(entry['player_id'], {**p, 'overall': 52, 'shooting': 54})
-        at = AppTest.from_file(str(ROOT / 'app.py')).run()
+        at = AppTest.from_file(str(ROOT / 'season18_archive.py')).run()
         at.button(key='open_grower').click().run()
         self.assertEqual(list(at.exception), [])
         self.assertEqual(at.metric[2].value, '12 / 12')
@@ -150,7 +150,7 @@ class AppTests(unittest.TestCase):
 
     def test_organiser_can_save_verified_top_boy_score(self):
         with patch.dict(os.environ, {'ADMIN_PASSWORD': 'test-password'}):
-            at = AppTest.from_file(str(ROOT / 'app.py')).run()
+            at = AppTest.from_file(str(ROOT / 'season18_archive.py')).run()
             at.button(key='open_topboy').click().run()
             at.text_input(key='topboy_admin_password').set_value('test-password')
             at.run()
@@ -173,3 +173,4 @@ class AppTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+

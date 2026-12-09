@@ -106,7 +106,7 @@ class RecoveryTests(unittest.TestCase):
         self.store.save('histories',pid,history())
         st.cache_resource.clear()
         with patch.dict(os.environ,{'COMPETITIONS_DB':str(self.path),'MFL_REFRESH_TOKEN':'','BACKUP_SIGNING_KEY':''}):
-            at=AppTest.from_file(str(ROOT/'app.py')).run()
+            at=AppTest.from_file(str(ROOT/'season18_archive.py')).run()
             at.button(key='open_grower').click().run()
         self.assertFalse(at.exception)
         self.assertEqual(at.metric[1].value,'1 / 12');self.assertEqual(at.metric[2].value,'1 / 12')
@@ -114,3 +114,4 @@ class RecoveryTests(unittest.TestCase):
         st.cache_resource.clear()
 
 if __name__=='__main__':unittest.main()
+

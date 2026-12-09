@@ -208,10 +208,11 @@ class NightPageTests(unittest.TestCase):
         nightly.update(snapshot,datetime(2026,11,5,0,1,tzinfo=timezone.utc))
         with tempfile.TemporaryDirectory() as temp,patch.dict(os.environ,{'COMPETITIONS_DB':str(Path(temp)/'test.db')}),patch.object(live_results,'fetch',return_value=snapshot):
             st.cache_resource.clear()
-            at=AppTest.from_file(str(Path(b.__file__).with_name('app.py'))).run()
+            at=AppTest.from_file(str(Path(b.__file__).with_name('season18_archive.py'))).run()
             at.button(key='open_topboy').click().run()
             self.assertFalse(at.exception)
             self.assertTrue(any(t.label=='Star of the Day' for t in at.tabs))
             self.assertTrue(any('11 POINTS' in e.proto.body for e in at.get('html')))
             self.assertEqual(b.Store(Path(temp)/'test.db').latest(),{})
             st.cache_resource.clear()
+
