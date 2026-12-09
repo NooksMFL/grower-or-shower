@@ -8,6 +8,8 @@ on:
     paths:
       - 'season19/grower19.py'
       - '.github/workflows/grower19.yml'
+      - 'season19/entries.json'
+      - 'season19/register.py'
 permissions:
   contents: write
 concurrency:
@@ -23,6 +25,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install 'requests>=2.32,<3'
+      - run: python season19/register.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: python season19/grower19.py
         env:
           GITHUB_TOKEN: ${{ github.token }}
