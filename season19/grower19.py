@@ -59,7 +59,9 @@ def profile(payload,pid):
     pos=m.get('positions') or payload.get('positions') or m.get('position') or payload.get('position') or ''
     if isinstance(pos,list): pos=' / '.join(map(str,pos))
     club=payload.get('currentClub') or payload.get('club') or (payload.get('activeContract') or {}).get('club') or {}
-    return {'player_id':pid,'player':name,'positions':str(pos),'club':club.get('name','') if isinstance(club,dict) else str(club),**values}
+    age=m.get('age',payload.get('age'))
+    age=int(age) if isinstance(age,(int,float)) and not isinstance(age,bool) and 0<age<100 else None
+    return {'player_id':pid,'player':name,'age':age,'positions':str(pos),'club':club.get('name','') if isinstance(club,dict) else str(club),**values}
 
 def fetch_player(pid):
     try:

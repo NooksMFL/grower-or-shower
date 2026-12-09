@@ -48,7 +48,7 @@ st.html('''<style>
 .eyebrow{font-size:12px;letter-spacing:3px;color:#5bf1d2;font-weight:700}.hero h1{font-size:clamp(38px,6vw,76px);line-height:1;margin:10px 0}.pink{color:#ff459b}.muted{color:#a6b2c2;font-size:13px}
 .summary{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px}.pill{background:#1b2028;border:1px solid #303946;border-radius:12px;padding:12px 18px}.pill strong{color:#5bf1d2}
 .scroll{overflow:auto;border:1px solid #303946;border-radius:14px;margin-bottom:20px}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:15px}th,td{padding:13px 15px;text-align:center;border-bottom:1px solid #2b333e}th{background:#242b35;color:#a8bbcc;font-size:12px;text-transform:uppercase}td:nth-child(2),td:nth-child(3),th:nth-child(2),th:nth-child(3){text-align:left}tbody tr:hover{background:#202831}a{color:#5bf1d2!important}
-.up{color:#5bf1d2;font-weight:700}.down{color:#ff7c9f}.flat{color:#8e9baa}.face{width:52px;height:62px;object-fit:contain;vertical-align:middle;margin-right:12px}.identity{display:flex;align-items:center}.matchline{font-size:12px;color:#a6b2c2;line-height:1.8}.attr small{display:block;font-size:11px}.score{font-size:24px;font-weight:800;color:#ff65ad}
+.up{color:#5bf1d2;font-weight:700}.down{color:#ff7c9f}.flat{color:#8e9baa}.face{width:52px;height:62px;object-fit:contain;vertical-align:middle;margin-right:12px}.identity{display:flex;align-items:center}.matchline{font-size:12px;color:#a6b2c2;line-height:1.8}.attr small{display:block;font-size:11px}.ovr-gain{font-size:34px;font-weight:800;line-height:1.1;color:#ff65ad}.score{font-size:18px;font-weight:800;color:#ff65ad}
 .card{border:1px solid #343c45;border-radius:18px;background:#1b2028;padding:20px;margin-bottom:18px}.player{display:flex;align-items:center;gap:16px}.player img{width:80px;height:94px;object-fit:contain}.player h3{font-size:27px;margin:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.stat{border-radius:9px;background:#11161e;padding:10px;text-align:center}.stat small{display:block;color:#a6b2c2;font-size:11px}.stat b{font-size:20px;margin-right:7px}.save{display:inline-block;padding:11px 16px;background:#232c38;border:1px solid #3d4c60;border-radius:9px;text-decoration:none;margin-bottom:12px}
 [data-baseweb="tab"]{color:#b8c5d5!important}[data-baseweb="tab"][aria-selected="true"]{color:#ff459b!important}.stButton button,.stFormSubmitButton button{border-radius:10px} .empty{padding:40px 20px;background:#1b2028;border-radius:16px;text-align:center;border:1px dashed #4c596a}
 </style>''')
@@ -71,19 +71,19 @@ with table:
     st.caption('Ranked by total change across pace, shooting, passing, dribbling, defence and physical. Equal totals share a place. Prize rules are awaiting confirmation.')
     if not rows:st.html('<div class="empty"><h2>A fresh start for Season 19</h2><p>Entries will appear here once the organiser adds the players.</p></div>')
     else:
-        heads=['Place','Entrant','Player / match stats','Position','OVR','OVR gain','Total gain','PAC','SHO','PAS','DRI','DEF','PHY']
+        heads=['Place','Entrant','Player / match stats','Position','Age','OVR','OVR gain','Total gain','PAC','SHO','PAS','DRI','DEF','PHY']
         body=''
         for r in rows:
             p=r['profile'];d=r['gains']
             pid=r['player_id']
             identity=f'<div class="identity"><img class="face" src="https://d13e14gtps4iwl.cloudfront.net/players/v2/{pid}/photo.webp" alt="{esc(p["player"])}"><div><a target="_blank" rel="noopener" href="https://app.playmfl.com/players/{pid}">{esc(p["player"])}</a><div class="matchline">{matchline(r)}</div></div></div>'
-            cells=[str(r['rank'] or '—'),esc(r['entrant']),identity,esc(p.get('positions') or '—'),str(p['overall']),badge(d['overall']),f'<span class="score">{esc(delta(r["total"]))}</span>']+[attribute(p.get(f),d[f]) for f in g.ATTRS]
+            cells=[str(r['rank'] or '—'),esc(r['entrant']),identity,esc(p.get('positions') or '—'),esc(shown(p.get('age'))),str(p['overall']),f'<span class="ovr-gain">{esc(delta(d["overall"]))}</span>',f'<span class="score">{esc(delta(r["total"]))}</span>']+[attribute(p.get(f),d[f]) for f in g.ATTRS]
             body+='<tr>'+''.join('<td>'+x+'</td>' for x in cells)+'</tr>'
         st.html('<div class="scroll"><table><thead><tr>'+''.join('<th>'+x+'</th>' for x in heads)+'</tr></thead><tbody>'+body+'</tbody></table></div>')
-        output=io.StringIO();w=csv.writer(output);w.writerow(['Place','Entrant','Player','Position','OVR','OVR gain','Total gain']+[f.upper()+' current' for f in g.ATTRS]+[f.upper()+' gain' for f in g.ATTRS]+['Appearances','Goals','Assists','Minutes','Average rating'])
+        output=io.StringIO();w=csv.writer(output);w.writerow(['Place','Entrant','Player','Position','Age','OVR','OVR gain','Total gain']+[f.upper()+' current' for f in g.ATTRS]+[f.upper()+' gain' for f in g.ATTRS]+['Appearances','Goals','Assists','Minutes','Average rating'])
         for r in rows:
             match=g.performance(r.get('records'))
-            w.writerow([r['rank'],r['entrant'],r['profile']['player'],r['profile'].get('positions'),r['profile']['overall'],r['gains']['overall'],r['total']]+[r['profile'].get(f) for f in g.ATTRS]+[r['gains'][f] for f in g.ATTRS]+[match[k] for k in ('appearances','goals','assists','minutes','average_rating')])
+            w.writerow([r['rank'],r['entrant'],r['profile']['player'],r['profile'].get('positions'),r['profile'].get('age'),r['profile']['overall'],r['gains']['overall'],r['total']]+[r['profile'].get(f) for f in g.ATTRS]+[r['gains'][f] for f in g.ATTRS]+[match[k] for k in ('appearances','goals','assists','minutes','average_rating')])
         download('Download leaderboard','grower-or-shower-season19.csv',output.getvalue(),'text/csv')
 with cards:
     if not rows:st.info('Player cards will appear when entries are added.')
@@ -92,7 +92,7 @@ with cards:
         p=r['profile'];d=r['gains'];pid=r['player_id']
         stats=''.join(f'<div class="stat"><small>{esc(label)}</small><b>{esc(p.get(f,"—"))}</b>{badge(d[f])}</div>' for f,label in zip(g.FIELDS,g.LABELS))
         with cols[i%3]:
-            st.html(f'<div class="card"><div class="eyebrow">{esc(r["entrant"])}</div><div class="player"><img src="https://d13e14gtps4iwl.cloudfront.net/players/v2/{pid}/photo.webp" alt=""><div><h3>{esc(p["player"])}</h3><div class="muted">{esc(p.get("positions",""))} · {esc(p.get("club", ""))}</div><span class="score">{esc(delta(r["total"]))} total</span></div></div><div class="stats">{stats}</div><div class="matchline">Season 19 league + cup<br>{matchline(r)}<br>{esc(shown(g.performance(r.get("records"))["minutes"]))} minutes · Checked {esc(stamp(r.get("records_at")))}</div><p class="muted">Starting values saved: {esc(stamp(r["baseline_at"]))}<br>Player checked: {esc(stamp(r.get("profile_at")))}</p></div>')
+            st.html(f'<div class="card"><div class="eyebrow">{esc(r["entrant"])}</div><div class="player"><img src="https://d13e14gtps4iwl.cloudfront.net/players/v2/{pid}/photo.webp" alt=""><div><h3>{esc(p["player"])}</h3><div class="muted">{esc(p.get("positions",""))} · {esc(shown(p.get("age")))} years · {esc(p.get("club", ""))}</div><div class="ovr-gain">{esc(delta(d["overall"]))} <small style="font-size:13px">OVR</small></div><span class="score">{esc(delta(r["total"]))} total attributes</span></div></div><div class="stats">{stats}</div><div class="matchline">Season 19 league + cup<br>{matchline(r)}<br>{esc(shown(g.performance(r.get("records"))["minutes"]))} minutes · Checked {esc(stamp(r.get("records_at")))}</div><p class="muted">Starting values saved: {esc(stamp(r["baseline_at"]))}<br>Player checked: {esc(stamp(r.get("profile_at")))}</p></div>')
 with rules:
     st.markdown('''### Follow the growth
 Each player starts with a saved set of attributes. The leaderboard adds their changes in **pace, shooting, passing, dribbling, defence and physical**. Overall rating is shown separately and is not counted again.
