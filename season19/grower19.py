@@ -69,6 +69,46 @@ def fetch_player(pid):
         return profile(r.json(),pid)
     except (requests.RequestException,ValueError): raise MFLError('MFL could not be reached. Saved data is safe.') from None
 
+def fetch_records(pid):
+    try:
+        r=requests.get('https://api.playmfl.com/players/'+str(pid)+'/competitions',headers=HEADERS,timeout=(8,25))
+        if not r.ok:raise MFLError('Match stats could not load (HTTP '+str(r.status_code)+'). Previous stats are retained.')
+        data=r.json()
+        for _ in range(4):
+            if isinstance(data,list):return data
+            if not isinstance(data,dict):break
+            data=next((data[k] for k in ('data','items','results','competitions','playerCompetitions') if k in data),None)
+        raise MFLError('MFL returned unreadable match stats. Previous stats are retained.')
+    except (requests.RequestException,ValueError):raise MFLError('Match stats could not be reached. Previous stats are retained.') from None
+
+def performance(records):
+    if records is None:return dict.fromkeys(('appearances','goals','assists','minutes','average_rating'))
+    totals={'appearances':0,'goals':0,'assists':0,'minutes':0,'average_rating':None}
+    rating=0; rated=0
+    for row in records:
+        c=row.get('competition') or {}; season=c.get('season') or {}
+        season=season.get('name',season.get('number')) if isinstance(season,dict) else season
+        if str(season).strip().lower() not in ('19','season 19'):continue
+        if c.get('type') not in ('LEAGUE','CUP') or re.search(r'friendly|pre.?season|arena',str(c.get('name','')),re.I):continue
+        a=row.get('stats') or {};apps=a.get('nbMatches')
+        if not isinstance(apps,(int,float)) or apps<0 or int(apps)!=apps:raise MFLError('MFL returned incomplete appearances. Previous stats are retained.')
+        totals['appearances']+=int(apps)
+        for field in ('goals','assists'):
+            value=a.get(field)
+            if value is None or not isinstance(value,(int,float)) or value<0:totals[field]=None
+            elif totals[field] is not None:totals[field]+=value
+        value=a.get('time')
+        # MFL competition time is seconds, not minutes.
+        if not isinstance(value,(int,float)) or value<0:totals['minutes']=None
+        elif totals['minutes'] is not None:totals['minutes']+=value/60
+        avg=a.get('averageRating',a.get('avgRating'))
+        total_rating=a.get('rating')
+        if apps and isinstance(avg,(int,float)) and 0<=avg<=10:rating+=avg*apps;rated+=apps
+        elif apps and isinstance(total_rating,(int,float)) and 0<=total_rating<=10*apps:rating+=total_rating;rated+=apps
+    if rated and rated==totals['appearances']:totals['average_rating']=round(rating/rated,2)
+    if totals['minutes'] is not None:totals['minutes']=round(totals['minutes'])
+    return totals
+
 def add_entry(state,entrant,pid,p):
     result=copy.deepcopy(validate(state)); entrant=entrant.strip()
     if not entrant or len(entrant)>60: raise ValueError('Use an entrant name between 1 and 60 characters.')
@@ -95,13 +135,17 @@ def leaderboard(state):
         r['rank']=rank;previous=r['total']
     return rows
 
-def collect(state,fetch=fetch_player,delay=.6):
+def collect(state,fetch=fetch_player,delay=.6,fetch_matches=None):
     result=copy.deepcopy(validate(state));result['attempted_at']=now();result['errors']=[]
     for pid,row in result['players'].items():
         try:
             p=fetch(int(pid))
             if not complete(p) or p.get('player_id')!=int(pid):raise MFLError('Incomplete player response; previous values retained.')
             row['profile']=p;row['profile_at']=now()
+            if fetch_matches:
+                if delay:time.sleep(delay)
+                records=fetch_matches(int(pid)); performance(records)
+                row['records']=records;row['records_at']=now()
         except MFLError as exc:
             result['errors'].append({'entrant':row['entrant'],'message':str(exc)})
             # Stop on any public API failure, avoiding rate-limit retry storms.
@@ -150,7 +194,7 @@ def main():
     repo=Repository(os.environ['GITHUB_TOKEN']);state,rev=repo.read_for_edit()
     if not state['players']:
         print('Season 19 is ready for new entrants. No players imported from previous seasons.');return
-    result=collect(state);repo.save(result,rev)
+    result=collect(state,fetch_matches=fetch_records);repo.save(result,rev)
     print('Season 19 saved:',len(result['players']),'players;',len(result['errors']),'notices.')
 
 if __name__=='__main__':main()
