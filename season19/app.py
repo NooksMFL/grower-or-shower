@@ -12,6 +12,10 @@ import requests
 import streamlit as st
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import grower19 as g
+import importlib
+# Streamlit reruns the page but caches imported modules across GitHub deploys.
+# Reload the small data module so updated UI and helpers stay in step.
+importlib.reload(g)
 
 st.set_page_config(page_title='Grower or Shower · Season 19',page_icon='🌱',layout='wide')
 def setting(k):
@@ -46,7 +50,7 @@ st.html('''<style>
 .scroll{overflow:auto;border:1px solid #303946;border-radius:14px;margin-bottom:20px}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:15px}th,td{padding:13px 15px;text-align:center;border-bottom:1px solid #2b333e}th{background:#242b35;color:#a8bbcc;font-size:12px;text-transform:uppercase}td:nth-child(2),td:nth-child(3),th:nth-child(2),th:nth-child(3){text-align:left}tbody tr:hover{background:#202831}a{color:#5bf1d2!important}
 .up{color:#5bf1d2;font-weight:700}.down{color:#ff7c9f}.flat{color:#8e9baa}.face{width:52px;height:62px;object-fit:contain;vertical-align:middle;margin-right:12px}.identity{display:flex;align-items:center}.matchline{font-size:12px;color:#a6b2c2;line-height:1.8}.attr small{display:block;font-size:11px}.score{font-size:24px;font-weight:800;color:#ff65ad}
 .card{border:1px solid #343c45;border-radius:18px;background:#1b2028;padding:20px;margin-bottom:18px}.player{display:flex;align-items:center;gap:16px}.player img{width:80px;height:94px;object-fit:contain}.player h3{font-size:27px;margin:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.stat{border-radius:9px;background:#11161e;padding:10px;text-align:center}.stat small{display:block;color:#a6b2c2;font-size:11px}.stat b{font-size:20px;margin-right:7px}.save{display:inline-block;padding:11px 16px;background:#232c38;border:1px solid #3d4c60;border-radius:9px;text-decoration:none;margin-bottom:12px}
-.stButton button,.stFormSubmitButton button{border-radius:10px} .empty{padding:40px 20px;background:#1b2028;border-radius:16px;text-align:center;border:1px dashed #4c596a}
+[data-baseweb="tab"]{color:#b8c5d5!important}[data-baseweb="tab"][aria-selected="true"]{color:#ff459b!important}.stButton button,.stFormSubmitButton button{border-radius:10px} .empty{padding:40px 20px;background:#1b2028;border-radius:16px;text-align:center;border:1px dashed #4c596a}
 </style>''')
 st.html('<div class="hero"><div class="eyebrow">SEASON 19 · PLAYER DEVELOPMENT</div><h1>GROWER <span class="pink">OR</span> SHOWER</h1><p>Small gains. Big bragging rights.</p></div>')
 repo=g.Repository(setting('GITHUB_TOKEN'))

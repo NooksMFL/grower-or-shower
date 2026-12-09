@@ -49,7 +49,7 @@ class Competition(unittest.TestCase):
         import streamlit as st
         for state in [g.empty(),g.add_entry(g.empty(),'Name <script>',1,p())]:
             st.cache_data.clear()
-            with patch.object(g.Repository,'load',return_value=state):
+            with patch('importlib.reload',side_effect=lambda module:module), patch.object(g.Repository,'load',return_value=state):
                 at=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py')).run(timeout=20)
                 self.assertEqual(list(at.exception),[])
                 if state['players']:
@@ -58,7 +58,7 @@ class Competition(unittest.TestCase):
         from streamlit.testing.v1 import AppTest
         import streamlit as st
         st.cache_data.clear()
-        with patch.object(g.Repository,'load',return_value=g.empty()):
+        with patch('importlib.reload',side_effect=lambda module:module), patch.object(g.Repository,'load',return_value=g.empty()):
             at=AppTest.from_file(str(Path(__file__).resolve().parents[2]/'season18/app.py')).run(timeout=20)
             self.assertEqual(list(at.exception),[])
             self.assertEqual(at.sidebar.radio[0].value,'Season 19 · Grower or Shower')
