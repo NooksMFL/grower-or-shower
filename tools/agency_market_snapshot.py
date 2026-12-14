@@ -59,49 +59,40 @@ def player(p):
 
 def main():
     wallet=os.environ['AGENCY_WALLET']
-    out={'captured_at':now(),'wallet':wallet,'clubs':[],'players':[],'errors':[]}
-    OUT=Path('agency-market-snapshot.json')
-    def save():OUT.write_text(json.dumps(out,ensure_ascii=False))
+    out={'captured_at':now(),'wallet':wallet,'clubs':[],'errors':[]}
+    def save():Path('agency-market-snapshot.json').write_text(json.dumps(out,ensure_ascii=False))
+    def club_rows(data):
+        if isinstance(data,list):return data
+        if isinstance(data,dict):
+            for k in ('data','clubs','players','items','results'):
+                if k in data:return club_rows(data[k])
+        raise ValueError('Unknown list response')
     try:
-        payload=get('/clubs',{'walletAddress':wallet})
-        # Club ownership list is wrapped as contracts, not bare club objects.
-        def clubs_rows(payload):
-            if isinstance(payload,list):return payload
-            if isinstance(payload,dict):
-                for k in ('data','clubs','items','results'):
-                    if k in payload:return clubs_rows(payload[k])
-            raise ValueError('Unknown clubs response')
-        rawclubs=clubs_rows(payload);out['club_response']=rawclubs
+        rawclubs=club_rows(get('/clubs',{'walletAddress':wallet}));out['ownership_checked_at']=now()
         for raw in rawclubs:
             if str(raw.get('title','')).upper()!='MFL_OWNER':continue
             club=raw.get('club') or raw
-            if not str(club.get('name','')).upper().startswith('FCN'):continue
             entry={'id':club['id'],'name':club['name'],'roster':[],'complete':False}
             out['clubs'].append(entry);save()
-            # Save the public club detail to verify squad membership and schema.
-            try:entry['detail']=get('/clubs/'+str(club['id']))
-            except Exception as exc:entry['detail_notice']=str(exc)[:150]
-            if len(out['clubs'])==1:
-                for route,params in [('/clubs/'+str(club['id'])+'/players',None),('/players',{'clubId':club['id'],'limit':25})]:
-                    try:entry.setdefault('probes',[]).append({'route':route,'payload':get(route,params)})
-                    except Exception as exc:entry.setdefault('probes',[]).append({'route':route,'error':str(exc)[:180]})
-            save();time.sleep(.3)
-        # Fresh agency-owned roster, never infer club membership from old CSVs.
-        seen={};before=None
-        for page in range(100):
-            params={'ownerWalletAddress':wallet,'limit':25}
-            if before is not None:params['beforePlayerId']=before
-            batch=rows(get('/players',params))
-            if not batch:out['agency_complete']=True;break
-            fresh=[]
-            for raw in batch:
-                row=player(raw);pid=int(row['player_id'])
-                if pid not in seen:seen[pid]=row;fresh.append(pid)
-            if not fresh:raise ValueError('Roster pagination stalled')
-            before=min(fresh);out['players']=list(seen.values());save();time.sleep(.3)
+            try:
+                entry['detail']=get('/clubs/'+str(club['id']))
+                payload=get('/clubs/'+str(club['id'])+'/players')
+                roster=club_rows(payload);entry['raw_roster']=roster
+                seen=set()
+                for rawplayer in roster:
+                    row=player(rawplayer);pid=int(row['player_id'])
+                    if pid in seen:raise ValueError('Duplicate player in club response')
+                    seen.add(pid)
+                    row['owner_wallet']=(rawplayer.get('ownedBy') or {}).get('walletAddress')
+                    row['contract']=rawplayer.get('activeContract')
+                    row['retired']=rawplayer.get('retired',(rawplayer.get('metadata') or {}).get('retired'))
+                    entry['roster'].append(row)
+                entry['complete']=True;entry['checked_at']=now()
+            except Exception as exc:
+                entry['error']=str(exc)[:200];out['errors'].append(entry['name']+': '+str(exc)[:150])
+            save();time.sleep(.5)
         out['completed_at']=now()
     except Exception as exc:out['errors'].append(str(exc)[:200])
-    save()
-    print(json.dumps({'clubs':len(out['clubs']),'agency_players':len(out['players']),'errors':out['errors'],'at':out.get('completed_at')}))
+    save();print(json.dumps({'clubs':[(c['name'],len(c['roster']),c['complete']) for c in out['clubs']],'errors':out['errors'],'at':out.get('completed_at')}))
     if out['errors']:raise SystemExit(1)
 if __name__=='__main__':main()
