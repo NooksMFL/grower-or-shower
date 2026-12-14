@@ -70,9 +70,9 @@ def main():
     try:
         rawclubs=club_rows(get('/clubs',{'walletAddress':wallet}));out['ownership_checked_at']=now()
         for raw in rawclubs:
-            if str(raw.get('title','')).upper()!='MFL_OWNER':continue
+            if str(raw.get('title','')).upper()=='MFL_OWNER':continue
             club=raw.get('club') or raw
-            entry={'id':club['id'],'name':club['name'],'roster':[],'complete':False}
+            entry={'id':club['id'],'name':club['name'],'role':raw.get('title'),'roster':[],'complete':False}
             out['clubs'].append(entry);save()
             try:
                 entry['detail']=get('/clubs/'+str(club['id']))
