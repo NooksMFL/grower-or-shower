@@ -29,8 +29,10 @@ def read(path):
     time.sleep(.5)
     try:return clean(get(path))
     except requests.HTTPError as e:return {'http':e.response.status_code}
-h=read('clubs/7/history')
-assert h.get('record')
-c=read('clubs/7')
-h['club']={k:c.get(k) for k in ('name','stadium','foundationDate','city','country')}
-Path('history7.json').write_text(json.dumps(h,ensure_ascii=False))
+out={}
+for path in ['clubs/7/trophies','trophies?clubId=7','clubs/7/history/trophies','clubs/7/competitions']:
+    x=read(path)
+    if isinstance(x,list) and len(x)>60:x=x[:60]
+    out[path]=x
+    if 'Diamond League' in str(x) and 'Titan' in str(x):break
+Path('trophies7.json').write_text(json.dumps(out,ensure_ascii=False))
