@@ -1,0 +1,21 @@
+name: Mercs public squad
+on:
+  push:
+    branches: [mercs-squad-s19]
+    paths: ['tools/mercs_scan.py', '.github/workflows/mercs.yml']
+permissions:
+  contents: write
+jobs:
+  roster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install 'requests>=2.32,<3'
+      - run: python tools/mercs_scan.py
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mercs.json
+          git commit -m 'Record club 7 public player profiles'
+          git push origin HEAD:mercs-squad-s19
