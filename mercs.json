@@ -1,0 +1,547 @@
+{
+  "clubId": 7,
+  "checked": "2026-12-15T13:54:56.232242+00:00",
+  "players": [
+    {
+      "firstName": "Serafin",
+      "lastName": "Valverde",
+      "age": 34,
+      "positions": [
+        "GK"
+      ],
+      "nationalities": [
+        "SPAIN"
+      ],
+      "overall": 95,
+      "pace": 0,
+      "shooting": 0,
+      "passing": 0,
+      "dribbling": 0,
+      "defense": 0,
+      "physical": 0,
+      "goalkeeping": 95,
+      "height": 176,
+      "preferredFoot": "LEFT",
+      "foot": null,
+      "nationality": null,
+      "name": "Serafin Valverde",
+      "id": 78623
+    },
+    {
+      "firstName": "Américo",
+      "lastName": "Jorge",
+      "age": 35,
+      "positions": [
+        "GK"
+      ],
+      "nationalities": [
+        "PORTUGAL"
+      ],
+      "overall": 90,
+      "pace": 0,
+      "shooting": 0,
+      "passing": 0,
+      "dribbling": 0,
+      "defense": 0,
+      "physical": 0,
+      "goalkeeping": 90,
+      "height": 177,
+      "preferredFoot": "RIGHT",
+      "foot": null,
+      "nationality": null,
+      "name": "Américo Jorge",
+      "id": 201012
+    },
+    {
+      "firstName": "Hynek",
+      "lastName": "Ježek",
+      "age": 36,
+      "positions": [
+        "RB",
+        "RWB"
+      ],
+      "nationalities": [
+        "CZECH_REPUBLIC"
+      ],
+      "overall": 95,
+      "pace": 96,
+      "shooting": 62,
+      "passing": 92,
+      "dribbling": 88,
+      "defense": 99,
+      "physical": 93,
+      "goalkeeping": 0,
+      "height": 186,
+      "preferredFoot": "RIGHT",
+      "foot": null,
+      "nationality": null,
+      "name": "Hynek Ježek",
+      "id": 56988
+    },
+    {
+      "firstName": "Denis",
+      "lastName": "Billard",
+      "age": 33,
+      "positions": [
+        "LB",
+        "LM",
+        "LWB"
+      ],
+      "nationalities": [
+        "FRANCE"
+      ],
+      "overall": 96,
+      "pace": 90,
+      "shooting": 52,
+      "passing": 90,
+      "dribbling": 97,
+      "defense": 99,
+      "physical": 96,
+      "goalkeeping": 0,
+      "height": 175,
+      "preferredFoot": "LEFT",
+      "foot": null,
+      "nationality": null,
+      "name": "Denis Billard",
+      "id": 217612
+    },
+    {
+      "firstName": "Roberto",
+      "lastName": "Maza",
+      "age": 32,
+      "positions": [
+        "LWB",
+        "RWB",
+        "LM"
+      ],
+      "nationalities": [
+        "ARGENTINA"
+      ],
+      "overall": 97,
+      "pace": 91,
+      "shooting": 41,
+      "passing": 98,
+      "dribbling": 96,
+      "defense": 99,
+      "physical": 89,
+      "goalkeeping": 0,
+      "height": 177,
+      "preferredFoot": "LEFT",
+      "foot": null,
+      "nationality": null,
+      "name": "Roberto Maza",
+      "id": 229353
+    },
+    {
+      "firstName": "Tom",
+      "lastName": "de Wulf",
+      "age": 38,
+      "positions": [
+        "RWB",
+        "RM"
+      ],
+      "nationalities": [
+        "BELGIUM"
+      ],
+      "overall": 95,
+      "pace": 99,
+      "shooting": 60,
+      "passing": 92,
+      "dribbling": 88,
+      "defense": 98,
+      "physical": 94,
+      "goalkeeping": 0,
+      "height": 188,
+      "preferredFoot": "RIGHT",
+      "foot": null,
+      "nationality": null,
+      "name": "Tom de Wulf",
+      "id": 5357
+    },
+    {
+      "firstName": "Mirsad",
+      "lastName": "Železnik",
+      "age": 37,
+      "positions": [
+        "CB",
+        "RB"
+      ],
+      "nationalities": [
+        "SLOVENIA"
+      ],
+      "overall": 95,
+      "pace": 90,
+      "shooting": 44,
+      "passing": 83,
+      "dribbling": 85,
+      "defense": 99,
+      "physical": 92,
+      "goalkeeping": 0,
+      "height": 183,
+      "preferredFoot": "RIGHT",
+      "foot": null,
+      "nationality": null,
+      "name": "Mirsad Železnik",
+      "id": 47578
+    },
+    {
+      "firstName": "Neville",
+      "lastName": "Ray",
+      "age": 37,
+      "positions": [
+        "CB"
+      ],
+      "nationalities": [
+        "ENGLAND"
+      ],
+      "overall": 95,
+      "pace": 88,
+      "shooting": 34,
+      "passing": 88,
+      "dribbling": 88,
+      "defense": 99,
+      "physical": 86,
+      "goalkeeping": 0,
+      "height": 186,
+      "preferredFoot": "RIGHT",
+      "foot": null,
+      "nationality": null,
+      "name": "Neville Ray",
+      "id": 261
+    },
+    {
+      "firstName": "Trevor",
+      "lastName": "Gill",
+      "age": 31,
+      "positions": [
+        "CM"
+      ],
+      "nationalities": [
+        "SCOTLAND"
+      ],
+      "overall": 96,
+      "pace": 60,
+      "shooting": 99,
+      "passing": 96,
+      "dribbling": 97,
+      "defense": 91,
+      "physical": 91,
+      "goalkeeping": 0,
+      "height": 193,
+      "preferredFoot": "RIGHT",
+      "foot": null,
+      "nationality": null,
+      "name": "Trevor Gill",
+      "id": 114962
+    },
+    {
+      "firstName": "Leo",
+      "lastName": "Dos-Santos",
+      "age": 39,
+      "positions": [
+        "CM",
+        "CDM"
+      ],
+      "nationalities": [
+        "SPAIN"
+      ],
+      "overall": 96,
+      "pace": 90,
+      "shooting": 92,
+      "passing": 99,
+      "dribbling": 99,
+      "defense": 84,
+      "physical": 86,
+      "goalkeeping": 0,
+      "height": 180,
+      "preferredFoot": "LEFT",
+      "foot": null,
+      "nationality": null,
+      "name": "Leo Dos-Santos",
+      "id": 6063
+    },
+    {
+      "firstName": "Leo",
+      "lastName": "Reyes",
+      "age": 35,
+      "positions": [
+        "CM",
+        "CDM"
+      ],
+      "nationalities": [
+        "SPAIN"
+      ],
+      "overall": 95,
+      "pace": 77,
+      "shooting": 99,
+      "passing": 99,
+      "dribbling": 91,
+      "defense": 93,
+      "physical": 84,
+      "goalkeeping": 0,
+      "height": 181,
+      "preferredFoot": "LEFT",
+      "foot": null,
+      "nationality": null,
+      "name": "Leo Reyes",
+      "id": 43175
+    },
+    {
+      "firstName": "Ekrem",
+      "lastName": "Gültekin",
+      "age": 32,
+      "positions": [
+        "RM",
+        "CAM",
+        "RWB"
+      ],
+      "nationalities": [
+        "TURKEY"
+      ],
+      "overall": 91,
+      "pace": 91,
+      "shooting": 84,
+      "passing": 99,
+      "dribbling": 99,
+      "defense": 55,
+      "physical": 67,
+      "goalkeeping": 0,
+      "height": 180,
+      "preferredFoot": "RIGHT",
+      "foot": null,
+      "nationality": null,
+      "name": "Ekrem Gültekin",
+      "id": 293275
+    },
+    {
+      "firstName": "Rory",
+      "lastName": "Gaughan",
+      "age": 36,
+      "positions": [
+        "ST"
+      ],
+      "nationalities": [
+        "REPUBLIC_OF_IRELAND"
+      ],
+      "overall": 96,
+      "pace": 93,
+      "shooting": 99,
+      "passing": 99,
+      "dribbling": 92,
+      "defense": 31,
+      "physical": 95,
+      "goalkeeping": 0,
+      "height": 189,
+      "preferredFoot": "RIGHT",
+      "foot": null,
+      "nationality": null,
+      "name": "Rory Gaughan",
+      "id": 6088
+    },
+    {
+      "firstName": "Halis",
+      "lastName": "Solmaz",
+      "age": 37,
+      "positions": [
+        "ST"
+      ],
+      "nationalities": [
+        "TURKEY"
+      ],
+      "overall": 94,
+      "pace": 92,
+      "shooting": 97,
+      "passing": 83,
+      "dribbling": 94,
+      "defense": 20,
+      "physical": 84,
+      "goalkeeping": 0,
+      "height": 177,
+      "preferredFoot": "RIGHT",
+      "foot": null,
+      "nationality": null,
+      "name": "Halis Solmaz",
+      "id": 5877
+    },
+    {
+      "firstName": "Gareth",
+      "lastName": "Carter",
+      "age": 34,
+      "positions": [
+        "CDM"
+      ],
+      "nationalities": [
+        "ENGLAND"
+      ],
+      "overall": 94,
+      "pace": 76,
+      "shooting": 45,
+      "passing": 90,
+      "dribbling": 84,
+      "defense": 99,
+      "physical": 99,
+      "goalkeeping": 0,
+      "height": 177,
+      "preferredFoot": "RIGHT",
+      "foot": null,
+      "nationality": null,
+      "name": "Gareth Carter",
+      "id": 196289
+    },
+    {
+      "firstName": "Jacob",
+      "lastName": "van Driel",
+      "age": 25,
+      "positions": [
+        "LM",
+        "RM",
+        "ST"
+      ],
+      "nationalities": [
+        "NETHERLANDS"
+      ],
+      "overall": 94,
+      "pace": 90,
+      "shooting": 92,
+      "passing": 94,
+      "dribbling": 98,
+      "defense": 87,
+      "physical": 86,
+      "goalkeeping": 0,
+      "height": 177,
+      "preferredFoot": "RIGHT",
+      "foot": null,
+      "nationality": null,
+      "name": "Jacob van Driel",
+      "id": 353115
+    },
+    {
+      "firstName": "Lukas",
+      "lastName": "Svoboda",
+      "age": 33,
+      "positions": [
+        "CB"
+      ],
+      "nationalities": [
+        "AUSTRIA"
+      ],
+      "overall": 95,
+      "pace": 58,
+      "shooting": 57,
+      "passing": 68,
+      "dribbling": 79,
+      "defense": 99,
+      "physical": 99,
+      "goalkeeping": 0,
+      "height": 180,
+      "preferredFoot": "RIGHT",
+      "foot": null,
+      "nationality": null,
+      "name": "Lukas Svoboda",
+      "id": 186539
+    },
+    {
+      "firstName": "Osvaldo",
+      "lastName": "Ferreira",
+      "age": 31,
+      "positions": [
+        "ST"
+      ],
+      "nationalities": [
+        "BRAZIL"
+      ],
+      "overall": 95,
+      "pace": 88,
+      "shooting": 95,
+      "passing": 95,
+      "dribbling": 98,
+      "defense": 27,
+      "physical": 94,
+      "goalkeeping": 0,
+      "height": 191,
+      "preferredFoot": "RIGHT",
+      "foot": null,
+      "nationality": null,
+      "name": "Osvaldo Ferreira",
+      "id": 205241
+    },
+    {
+      "firstName": "Enver",
+      "lastName": "Avşar",
+      "age": 27,
+      "positions": [
+        "RM",
+        "LM",
+        "ST"
+      ],
+      "nationalities": [
+        "TURKEY"
+      ],
+      "overall": 95,
+      "pace": 69,
+      "shooting": 93,
+      "passing": 99,
+      "dribbling": 93,
+      "defense": 90,
+      "physical": 88,
+      "goalkeeping": 0,
+      "height": 176,
+      "preferredFoot": "RIGHT",
+      "foot": null,
+      "nationality": null,
+      "name": "Enver Avşar",
+      "id": 374753
+    },
+    {
+      "firstName": "Přemysl",
+      "lastName": "Hanus",
+      "age": 31,
+      "positions": [
+        "CB"
+      ],
+      "nationalities": [
+        "CZECH_REPUBLIC"
+      ],
+      "overall": 94,
+      "pace": 85,
+      "shooting": 28,
+      "passing": 85,
+      "dribbling": 82,
+      "defense": 99,
+      "physical": 87,
+      "goalkeeping": 0,
+      "height": 187,
+      "preferredFoot": "RIGHT",
+      "foot": null,
+      "nationality": null,
+      "name": "Přemysl Hanus",
+      "id": 160592
+    },
+    {
+      "firstName": "Abdullah",
+      "lastName": "Ghamdi",
+      "age": 33,
+      "positions": [
+        "RM",
+        "LM"
+      ],
+      "nationalities": [
+        "SAUDI_ARABIA"
+      ],
+      "overall": 94,
+      "pace": 82,
+      "shooting": 88,
+      "passing": 96,
+      "dribbling": 95,
+      "defense": 89,
+      "physical": 95,
+      "goalkeeping": 0,
+      "height": 180,
+      "preferredFoot": "RIGHT",
+      "foot": null,
+      "nationality": null,
+      "name": "Abdullah Ghamdi",
+      "id": 180582
+    }
+  ]
+}
