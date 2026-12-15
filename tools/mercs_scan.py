@@ -20,15 +20,19 @@ def profile(p):
     out['name']=m.get('name') or p.get('name') or ' '.join(str(out[k] or '') for k in ('firstName','lastName')).strip()
     out['id']=int(p.get('id') or p.get('playerId') or m['id'])
     return out
-data=roster(get('clubs/7/players'))
-assert data
-rows=[]
-for raw in data:
-    p=profile(raw)
-    if not p['name'] or not p['overall']:
-        time.sleep(.5)
-        p=profile(get('players/'+str(p['id'])))
-    rows.append(p)
-assert len({p['id'] for p in rows})==len(rows)
-print(len(rows),'players')
-Path('mercs.json').write_text(json.dumps(dict(clubId=7,checked=datetime.datetime.now(datetime.timezone.utc).isoformat(),players=rows),ensure_ascii=False,indent=2))
+def clean(x):
+    if isinstance(x,list):return [clean(i) for i in x]
+    if isinstance(x,dict):return {k:clean(v) for k,v in x.items() if not any(y in k.lower() for y in ('wallet','address','owned','manager','staff','user','owner','email','contract','lineup','tactics','events','simulation','transactions','account','agent','license','token'))}
+    if isinstance(x,str) and x.startswith('0x'):return None
+    return x
+def read(path):
+    time.sleep(.5)
+    try:return clean(get(path))
+    except requests.HTTPError as e:return {'http':e.response.status_code}
+out={'players':[profile(x) for x in roster(get('clubs/160/players'))]}
+for path in ['clubs/160','clubs/160/history','clubs/160/record','clubs/160/matches','matches/feed?clubId=160&limit=50']:
+    x=read(path)
+    if path.startswith('matches/') and 'http' not in x:
+        x=[m for m in roster(x) if 'London Mercenary' in str(m)]
+    out[path]=x
+Path('london.json').write_text(json.dumps(out,ensure_ascii=False))
