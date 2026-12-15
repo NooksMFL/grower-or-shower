@@ -83,8 +83,18 @@ $('#metrics').innerHTML=Object.keys(records).map(k=>'<button>'+k+'</button>').jo
 function leaders(){
  const season=Number($('#period').value);
  $('#metrics').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===metric));
- $('#leaders').innerHTML=records[metric][season].map(([id,name,apps,val],i)=>`<a class="leader" href="https://app.playmfl.com/players/${id}"><span>${i+1}</span>${photo(id)}<div>${name}<em>${apps} appearances</em></div><strong>${metric==='Rating'?val.toFixed(2):val.toLocaleString('en-GB')}</strong></a>`).join('');
- $('#explain').textContent=(season?'Each row is one season. A player can appear more than once. ':'Totals cover appearances for Meta Mercenaries only. ')+(metric==='Rating'?'Ratings are averages across the appearances shown.':'');
+ const rating=metric==='Rating';
+ const rows=records[metric][season].filter(([, , apps])=>!rating||apps>=50);
+ $('#leaders').innerHTML=rows.map(([id,name,apps,val],i)=>`<a class="leader" href="https://app.playmfl.com/players/${id}"><span>${i+1}</span>${photo(id)}<div>${name}<em>${apps} appearances</em></div><strong>${metric==='Rating'?val.toFixed(2):val.toLocaleString('en-GB')}</strong></a>`).join('');
+ if(rating){
+  const scope=season?'in a single season':'across all seasons';
+  const summary=document.createElement('p');
+  summary.textContent='Minimum 50 appearances for Meta Mercenaries '+scope+'.';
+  $('#leaders').prepend(summary);
+  $('#explain').textContent=rows.length?'Only qualifying entries from MFL’s top five are shown.':'None of MFL’s top five ratings meet this minimum.';
+  return;
+ }
+ $('#explain').textContent=(season?'Each row is one season. A player can appear more than once. ':'Totals cover appearances for Meta Mercenaries only. ');
 }
 $('#metrics').onclick=e=>{if(e.target.tagName==='BUTTON'){metric=e.target.textContent;leaders()}};
 $('#period').onchange=leaders;leaders();
