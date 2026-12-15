@@ -29,10 +29,8 @@ def read(path):
     time.sleep(.5)
     try:return clean(get(path))
     except requests.HTTPError as e:return {'http':e.response.status_code}
-out={'players':[profile(x) for x in roster(get('clubs/160/players'))]}
-for path in ['clubs/160','clubs/160/history','clubs/160/record','clubs/160/matches','matches/feed?clubId=160&limit=50']:
-    x=read(path)
-    if path.startswith('matches/') and 'http' not in x:
-        x=[m for m in roster(x) if 'London Mercenary' in str(m)]
-    out[path]=x
-Path('london.json').write_text(json.dumps(out,ensure_ascii=False))
+h=read('clubs/7/history')
+assert h.get('record')
+c=read('clubs/7')
+h['club']={k:c.get(k) for k in ('name','stadium','foundationDate','city','country')}
+Path('history7.json').write_text(json.dumps(h,ensure_ascii=False))
