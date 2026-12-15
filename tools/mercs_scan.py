@@ -1,7 +1,7 @@
 import requests,json,datetime,time
 from pathlib import Path
 def get(path):
-    r=requests.get('https://api.playmfl.com/'+path,headers={'Accept':'application/json','Origin':'https://app.playmfl.com','Referer':'https://app.playmfl.com/'},timeout=25)
+    r=requests.get('https://api.playmfl.com/'+path,headers={'Accept':'application/json','Origin':'https://app.playmfl.com','Referer':'https://app.playmfl.com/','User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0'},timeout=25)
     print(path,r.status_code,flush=True)
     r.raise_for_status()
     return r.json()
@@ -16,7 +16,7 @@ def roster(d):
 def profile(p):
     p=unwrap(p)
     m=p.get('metadata') or {}
-    out={k:m.get(k,p.get(k)) for k in 'firstName lastName age positions nationalities overall pace shooting passing dribbling defense physical goalkeeping height preferredFoot'.split()}
+    out={k:m.get(k,p.get(k)) for k in 'firstName lastName age positions nationalities overall pace shooting passing dribbling defense physical goalkeeping height preferredFoot foot nationality'.split()}
     out['name']=m.get('name') or p.get('name') or ' '.join(str(out[k] or '') for k in ('firstName','lastName')).strip()
     out['id']=int(p.get('id') or p.get('playerId') or m['id'])
     return out
