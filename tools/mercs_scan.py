@@ -30,9 +30,7 @@ def read(path):
     try:return clean(get(path))
     except requests.HTTPError as e:return {'http':e.response.status_code}
 out={}
-for path in ['clubs/7/trophies','trophies?clubId=7','clubs/7/history/trophies','clubs/7/competitions']:
-    x=read(path)
-    if isinstance(x,list) and len(x)>60:x=x[:60]
-    out[path]=x
-    if 'Diamond League' in str(x) and 'Titan' in str(x):break
-Path('trophies7.json').write_text(json.dumps(out,ensure_ascii=False))
+for q in ['minAppearances=50','limit=100']:
+    d=read('clubs/7/history?'+q)
+    out[q]=d.get('topRatings',d.get('http'))
+Path('ratings7.json').write_text(json.dumps(out))
