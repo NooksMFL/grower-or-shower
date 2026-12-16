@@ -55,9 +55,10 @@ function curve(points,large){
 }
 function trend(p,full=false){
  const {points,baseline}=progression[p.id],first=points[0][1],diff=change(p.overall-first)
- if(!full)return '<aside class="trend" title="Career overall rating"><strong>'+first+' → '+p.overall+'</strong>'+curve(points,false)+diff+'</aside>'
+ const packed='<aside class="packed" style="display:block;padding:7px 10px;background:#ffffff09;color:#ffda70;text-transform:none;letter-spacing:0;font:600 13px Arial">Packed at '+points[0][0]+' · Now '+p.age+'</aside>'
+ if(!full)return packed+'<aside class="trend" title="Career overall rating"><strong>'+first+' → '+p.overall+'</strong>'+curve(points,false)+diff+'</aside>'
  const peak=progression[p.id].peak
- return '<section class="career"><strong>Career progression</strong><div class="summaryline">OVR &nbsp; '+first+' → '+p.overall+' '+diff+'<strong>Peak '+peak+'</strong></div>'+curve(points,true)+'<div class="ages">'+points.map(([age,v],i)=>i===0||i===points.length-1||(i%4===0&&i<points.length-2)?'<div>'+v+'<sub>'+age+'</sub></div>':'<i></i>').join('')+'</div><div class="key">OVR above · Age below · All clubs</div>'+Object.entries(baseline).map(([key,val])=>'<div class="skillrow">'+(key==='defense'?'Defence':key[0].toUpperCase()+key.slice(1))+'<strong>'+val+' → '+p[key]+'</strong>'+change(p[key]-val)+'</div>').join('')+'</section>'
+ return '<section class="career"><strong>Career progression</strong>'+packed+'<div class="summaryline">OVR &nbsp; '+first+' → '+p.overall+' '+diff+'<strong>Peak '+peak+'</strong></div>'+curve(points,true)+'<div class="ages">'+points.map(([age,v],i)=>i===0||i===points.length-1||(i%4===0&&i<points.length-2)?'<div>'+v+'<sub>'+age+'</sub></div>':'<i></i>').join('')+'</div><div class="key">OVR above · Age below · All clubs</div>'+Object.entries(baseline).map(([key,val])=>'<div class="skillrow">'+(key==='defense'?'Defence':key[0].toUpperCase()+key.slice(1))+'<strong>'+val+' → '+p[key]+'</strong>'+change(p[key]-val)+'</div>').join('')+'</section>'
 }
 const $=s=>document.querySelector(s),photo=id=>'<img alt="" src="'+pics[id]+'">',fig=(cls,...ids)=>'<figure class="'+cls+'">'+ids.map(photo).join('')+'</figure>';
 const news=[
