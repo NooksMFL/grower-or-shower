@@ -42,11 +42,11 @@ def history(i):
    if a:print(list(a[0].keys()))
    for e in a:
     m={**e}
-    for k in ['metadata','attributes','player','data','after','newValues']:
+    for k in ['metadata','attributes','player','data','after','newValues','values']:
      if isinstance(e.get(k),dict):m.update(e[k])
     vals=[m.get(k) if isinstance(m.get(k),(int,float)) else None for k in fields]
     row=[e.get('createdAt') or e.get('date') or e.get('timestamp'),e.get('reasonType')=='INITIAL',*vals]
-    if not rows or rows[-1][1:]!=row[1:]:rows.append(row)
+    if any(v is not None for v in vals):rows.append(row)
    return rows
   except Exception:time.sleep(2)
  return []
