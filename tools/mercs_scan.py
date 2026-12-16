@@ -31,7 +31,8 @@ def read(path):
     except requests.HTTPError as e:return {'http':e.response.status_code}
 out={}
 cid=None
-for path in ['competitions/22384','competitions/22384/participants','competitions/22384/ranking','competitions/22384/schedule','matches?competitionId=22384','matches?clubId=7','matches?squadId=22','matches/feed?squadId=22','matches/feed?limit=100&before=1797458800000','matches/feed?limit=100&maxStartDate=1797458800000','matches/feed?limit=100&page=1','clubs/7/schedule','squads/22/matches','clubs/search?name=Biscione']:
+for path in ['matches?clubId=339&sort=startDate,desc&limit=100','matches?clubId=339&startDate=1797372000000','matches?clubId=339&limit=1000','matches?clubId=339&page=39','matches?clubId=339&offset=760&limit=100','matches?clubId=7&sort=startDate,desc']:
+
  try:x=read(path)
  except Exception:continue
  out[path]=(list(x.keys()) if 'http' not in x else x) if isinstance(x,dict) else [len(x),list(x[0].keys()) if x and isinstance(x[0],dict) else []]
@@ -41,14 +42,14 @@ for path in ['competitions/22384','competitions/22384/participants','competition
    for j in y:visit(j)
   if not isinstance(y,dict):return
   if 'biscione' in str(y.get('name','')).lower() and y.get('id'):cid=y['id']
-  if y.get('homeTeamName') and 'biscione' in str(y).lower():
+  if y.get('homeTeamName') and 'biscione' in str(y).lower() and (y.get('startDate') or 0)>=1797458400000:
    out[str(y.get('id'))]={k:y.get(k) for k in 'id homeTeamName awayTeamName startDate status homeScore awayScore'.split()}
    out[str(y.get('id'))]['comp']=(y.get('competition') or {}).get('id')
   for j in y.values():visit(j)
  visit(x)
- if cid and any(v.get('startDate')==1797458400000 for v in out.values() if isinstance(v,dict)):break
+ if len([k for k in out if k.isdigit()])>=2 and cid and any(v.get('startDate')==1797458400000 for v in out.values() if isinstance(v,dict)):break
 if cid:
- out['id']=cid
+ out['id']=cid;out['name']=read(f'clubs/{cid}').get('name')
  try:out['players']=[profile(p) for p in roster(get(f'clubs/{cid}/players'))]
  except Exception:pass
  h=read(f'clubs/{cid}/history')
