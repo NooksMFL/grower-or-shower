@@ -31,9 +31,9 @@ def read(path):
     except requests.HTTPError as e:return {'http':e.response.status_code}
 out={}
 cid=None
-for path in ['matches/feed?competitionId=22384&limit=250','matches/feed?clubId=7&limit=250','competitions/22384/matches','competitions/22384/standings','competitions/22384','clubs/7/matches','clubs?name=Biscione%20Milano']:
+for path in ['competitions/22384','competitions/22384/participants','competitions/22384/ranking','competitions/22384/schedule','matches?competitionId=22384','matches?clubId=7','matches?squadId=22','matches/feed?squadId=22','matches/feed?limit=100&before=1797458800000','matches/feed?limit=100&maxStartDate=1797458800000','matches/feed?limit=100&page=1','clubs/7/schedule','squads/22/matches','clubs/search?name=Biscione']:
  x=read(path)
- out[path]=list(x.keys())[:20] if isinstance(x,dict) else len(x)
+ out[path]=list(x.keys()) if 'http' not in x else x if isinstance(x,dict) else [len(x),list(x[0].keys()) if x and isinstance(x[0],dict) else []]
  def visit(y):
   global cid
   if isinstance(y,list):
@@ -45,7 +45,7 @@ for path in ['matches/feed?competitionId=22384&limit=250','matches/feed?clubId=7
    out[str(y.get('id'))]['comp']=(y.get('competition') or {}).get('id')
   for j in y.values():visit(j)
  visit(x)
- if cid and len([k for k in out if k.isdigit()])>=2:break
+ if cid and any(v.get('startDate')==1797458400000 for v in out.values() if isinstance(v,dict)):break
 if cid:
  out['id']=cid
  out['players']=[profile(p) for p in roster(get(f'clubs/{cid}/players'))]
