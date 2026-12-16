@@ -1,4 +1,4 @@
-name: Chennai public squad
+name: Chennai progression
 on:
   push:
     branches: [chennai-s19]
@@ -16,6 +16,6 @@ jobs:
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add chennai.json
-          git commit -m 'Record club 5567 public player profiles'
+          git add growth.json
+          git commit -m 'Record public club 5567 progression'
           git push origin HEAD:chennai-s19

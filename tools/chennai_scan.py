@@ -29,9 +29,26 @@ def read(path):
     time.sleep(.5)
     try:return clean(get(path))
     except requests.HTTPError as e:return {'http':e.response.status_code}
-c=read('clubs/5567')
-h=read('clubs/5567/history')
-a=[profile(p) for p in roster(get('clubs/5567/players'))]
-t=read('trophies?clubId=5567')
-out={'club':{k:c.get(k) for k in ('id','name','foundationDate','stadium','city','country','mainColor','secondaryColor','division')},'history':h,'players':a,'trophies':[dict(name=p.get('name'),rank=p.get('rank'),season=((p.get('competition') or {}).get('season') or {}).get('name')) for p in t if isinstance(p,dict) and p.get('type')=='CLUB' and (p.get('club') or {}).get('id')==5567]}
-Path('chennai.json').write_text(json.dumps(out,ensure_ascii=False))
+club=5567
+players=[profile(p) for p in roster(get(f'clubs/{club}/players'))]
+fields='overall pace shooting passing dribbling defense physical goalkeeping age'.split()
+def history(i):
+ for attempt in range(3):
+  try:
+   time.sleep(.65)
+   a=get(f'players/{i}/experiences/history')
+   while isinstance(a,dict):a=next(a[k] for k in ['history','experiences','data','items','results','content'] if k in a)
+   rows=[]
+   if a:print(list(a[0].keys()))
+   for e in a:
+    m={**e}
+    for k in ['metadata','attributes','player','data','after','newValues']:
+     if isinstance(e.get(k),dict):m.update(e[k])
+    vals=[m.get(k) if isinstance(m.get(k),(int,float)) else None for k in fields]
+    row=[e.get('createdAt') or e.get('date') or e.get('timestamp'),e.get('reasonType')=='INITIAL',*vals]
+    if not rows or rows[-1][1:]!=row[1:]:rows.append(row)
+   return rows
+  except Exception:time.sleep(2)
+ return []
+for p in players:p['history']=history(p['id'])
+Path('growth.json').write_text(json.dumps(players,separators=(',',':')))
