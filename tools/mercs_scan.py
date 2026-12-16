@@ -32,12 +32,13 @@ def read(path):
     except requests.HTTPError as e:return {'http':e.response.status_code}
 out={}
 cid=339
-for path in ['matches?clubId=339','matches?clubId=339&limit=50','matches?clubId=339&order=DESC','matches?clubId=339&sort=DESC','matches?clubId=339&after=1797458399000','matches?clubId=339&seasonId=29','matches?clubId=339&competitionId=22384','matches?clubId=339&status=ENDED','matches?clubId=339&start=1797458399000','matches?clubId=339&from=1797458399000']:
+for path in ['matches?clubId=339&offset=750&limit=50','matches?clubId=339&skip=750&limit=50','matches?clubId=339&startDateMin=1797458399000','matches?clubId=339&afterDate=1797458399000','matches?clubId=339&startDateFrom=1797458399000','matches?clubId=339&fromDate=1797458399000','matches?clubId=339&limit=100','matches?clubId=339&limit=500','matches?clubId=339&limit=50&afterId=3500000','matches?clubId=339&limit=50&cursor=3500000']:
+
 
 
  try:x=read(path)
  except Exception:continue
- out[path]=(list(x.keys()) if 'errorText' not in x else x) if isinstance(x,dict) else [len(x),list(x[0].keys()) if x and isinstance(x[0],dict) else []]
+ out[path]=(list(x.keys()) if 'errorText' not in x else x) if isinstance(x,dict) else [len(x),[x[0].get('id'),x[-1].get('id')] if x else []]
  def visit(y):
   global cid
   if isinstance(y,list):
