@@ -29,8 +29,26 @@ def read(path):
     time.sleep(.5)
     try:return clean(get(path))
     except requests.HTTPError as e:return {'http':e.response.status_code}
-out={}
-for q in ['minAppearances=50','limit=100']:
-    d=read('clubs/7/history?'+q)
-    out[q]=d.get('topRatings',d.get('http'))
-Path('ratings7.json').write_text(json.dumps(out))
+club=7
+players=[profile(p) for p in roster(get(f'clubs/{club}/players'))]
+fields='overall pace shooting passing dribbling defense physical goalkeeping age'.split()
+def history(i):
+ for attempt in range(3):
+  try:
+   time.sleep(.65)
+   a=get(f'players/{i}/experiences/history')
+   while isinstance(a,dict):a=next(a[k] for k in ['history','experiences','data','items','results','content'] if k in a)
+   rows=[]
+   if a:print(list(a[0].keys()))
+   for e in a:
+    m={**e}
+    for k in ['metadata','attributes','player','data','after','newValues']:
+     if isinstance(e.get(k),dict):m.update(e[k])
+    vals=[m.get(k) if isinstance(m.get(k),(int,float)) else None for k in fields]
+    row=[e.get('createdAt') or e.get('date') or e.get('timestamp'),e.get('reasonType')=='INITIAL',*vals]
+    if not rows or rows[-1][1:]!=row[1:]:rows.append(row)
+   return rows
+  except Exception:time.sleep(2)
+ return []
+for p in players:p['history']=history(p['id'])
+Path('growth.json').write_text(json.dumps(players,separators=(',',':')))
