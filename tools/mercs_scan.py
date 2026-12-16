@@ -3,6 +3,7 @@ from pathlib import Path
 def get(path):
     r=requests.get('https://api.playmfl.com/'+path,headers={'Accept':'application/json','Origin':'https://app.playmfl.com','Referer':'https://app.playmfl.com/','User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0'},timeout=25)
     print(path,r.status_code,flush=True)
+    if r.status_code==400:return {'errorText':r.text[:220]}
     r.raise_for_status()
     return r.json()
 def unwrap(p):
@@ -30,18 +31,19 @@ def read(path):
     try:return clean(get(path))
     except requests.HTTPError as e:return {'http':e.response.status_code}
 out={}
-cid=None
-for path in ['matches?clubId=339&sort=startDate,desc&limit=100','matches?clubId=339&startDate=1797372000000','matches?clubId=339&limit=1000','matches?clubId=339&page=39','matches?clubId=339&offset=760&limit=100','matches?clubId=7&sort=startDate,desc']:
+cid=339
+for path in ['matches?clubId=339','matches?clubId=339&limit=50','matches?clubId=339&order=DESC','matches?clubId=339&sort=DESC','matches?clubId=339&after=1797458399000','matches?clubId=339&seasonId=29','matches?clubId=339&competitionId=22384','matches?clubId=339&status=ENDED','matches?clubId=339&start=1797458399000','matches?clubId=339&from=1797458399000']:
+
 
  try:x=read(path)
  except Exception:continue
- out[path]=(list(x.keys()) if 'http' not in x else x) if isinstance(x,dict) else [len(x),list(x[0].keys()) if x and isinstance(x[0],dict) else []]
+ out[path]=(list(x.keys()) if 'errorText' not in x else x) if isinstance(x,dict) else [len(x),list(x[0].keys()) if x and isinstance(x[0],dict) else []]
  def visit(y):
   global cid
   if isinstance(y,list):
    for j in y:visit(j)
   if not isinstance(y,dict):return
-  if 'biscione' in str(y.get('name','')).lower() and y.get('id'):cid=y['id']
+  if False:pass
   if y.get('homeTeamName') and 'biscione' in str(y).lower() and (y.get('startDate') or 0)>=1797458400000:
    out[str(y.get('id'))]={k:y.get(k) for k in 'id homeTeamName awayTeamName startDate status homeScore awayScore'.split()}
    out[str(y.get('id'))]['comp']=(y.get('competition') or {}).get('id')
