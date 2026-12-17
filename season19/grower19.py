@@ -160,12 +160,27 @@ class Repository:
     def __init__(self,token=''):
         self.session=requests.Session();self.session.headers['Accept']='application/vnd.github+json'
         if token:self.session.headers['Authorization']='Bearer '+token
-    def load(self):
-        r=self.session.get(API+'/contents/'+PATH,params={'ref':BRANCH},headers={'Accept':'application/vnd.github.raw+json'},timeout=30)
-        if not r.ok:raise SavedDataError('Season 19 saved data is unavailable. Please retry; no data has been reset.')
-        try:value=r.json()
-        except ValueError:raise SavedDataError('Saved data is unreadable.') from None
-        return validate(value)
+    def load(self,public_fallback=True):
+        # Keep writes on the authoritative API; display may use the public CDN
+        # when a Streamlit token expires or the shared API quota is exhausted.
+        try:
+            r=self.session.get(API+'/contents/'+PATH,params={'ref':BRANCH},headers={'Accept':'application/vnd.github.raw+json'},timeout=(6,12))
+            if r.ok:return validate(r.json())
+        except (requests.RequestException,ValueError,SavedDataError):
+            pass
+        if public_fallback:
+            sources=[
+                (API+'/contents/'+PATH,{'ref':BRANCH},{'Accept':'application/vnd.github.raw+json'}),
+                ('https://raw.githubusercontent.com/'+REPO+'/'+BRANCH+'/'+PATH,None,{'Cache-Control':'no-cache'}),
+            ]
+            for url,params,headers in sources:
+                try:
+                    # Never forward organiser credentials to public fallbacks.
+                    r=requests.get(url,params=params,headers=headers,timeout=(6,12))
+                    if r.ok:return validate(r.json())
+                except (requests.RequestException,ValueError,SavedDataError):
+                    continue
+        raise SavedDataError('Saved results could not be reached. Please retry shortly; entries and starting values are safe.')
     def revision(self):
         r=self.session.get(API+'/git/ref/heads/'+BRANCH,timeout=30)
         if not r.ok:raise SavedDataError('Could not check the latest saved revision.')
@@ -185,7 +200,7 @@ class Repository:
     def check(r):
         if not r.ok:raise SavedDataError('Could not save to GitHub (HTTP '+str(r.status_code)+'). Please retry. No credentials are shown.')
     def read_for_edit(self):
-        before=self.revision();state=self.load();after=self.revision()
+        before=self.revision();state=self.load(public_fallback=False);after=self.revision()
         if before!=after:raise SavedDataError('An update is running. Please retry in a moment.')
         return state,after
     def request_sync(self):
@@ -203,3 +218,4 @@ if __name__=='__main__':main()
 
 
 # Requested refresh: 2026-12-17 13:15 GMT
+

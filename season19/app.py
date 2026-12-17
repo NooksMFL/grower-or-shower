@@ -57,10 +57,22 @@ repo=g.Repository(setting('GITHUB_TOKEN'))
 @st.cache_data(ttl=60,show_spinner=False)
 def saved(_token):return g.Repository(_token).load()
 if st.button('Refresh results',icon='🔄'):saved.clear()
-try:state=saved(setting('GITHUB_TOKEN'))
-except (g.SavedDataError,requests.RequestException) as exc:
-    st.warning(str(exc) if isinstance(exc,g.SavedDataError) else 'Saved results are temporarily unavailable. Please refresh shortly.')
-    st.stop()
+def freshness(snapshot):
+    return max([snapshot.get('attempted_at') or '',snapshot.get('last_complete_at') or '']+[p.get('profile_at') or '' for p in snapshot.get('players',{}).values()])
+previous=st.session_state.get('grower19_last_good')
+try:
+    state=saved(setting('GITHUB_TOKEN'))
+    if previous and freshness(previous)>freshness(state):
+        state=previous
+        st.caption('Showing the newest results saved in this session while the feed catches up.')
+    st.session_state.grower19_last_good=state
+except (g.SavedDataError,requests.RequestException):
+    if previous:
+        state=previous
+        st.warning('The latest refresh could not connect. Showing your last saved results with their original check times.')
+    else:
+        st.warning('Saved results are temporarily unavailable. Please refresh shortly; entries and starting values are safe.')
+        st.stop()
 rows=g.leaderboard(state)
 latest=min((r.get('profile_at','') for r in rows),default=None)
 st.html(f'<div class="summary"><div class="pill"><strong>{len(rows)}</strong> entrants</div><div class="pill">Player data: <strong>{esc(stamp(latest))}</strong></div><div class="pill">Six attributes · overall shown separately</div></div>')
@@ -141,3 +153,4 @@ with organise:
             st.subheader('Keep a backup')
             download('Download Season 19 backup','grower-season19-backup.json',json.dumps(state,ensure_ascii=False,indent=2),'application/json')
             st.caption('GitHub also keeps every saved version. Starting values cannot be edited or reset from this page.')
+
