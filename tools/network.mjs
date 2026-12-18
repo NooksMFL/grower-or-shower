@@ -17,8 +17,16 @@ for(const id of [7,5567]){
  let table=await get('competitions/22384/standings?division=1')
  d.table=rows(table).map(x=>pick(x,'name rank points id'))
  let schedule=(await get('competitions/22384')).schedule
- console.log('stage',Object.keys(schedule.stages[0]),JSON.stringify(schedule.stages[0]).slice(0,400))
+ const group=schedule.stages[0].groups[0]
+ console.log(Object.keys(group),Object.keys(group.members[0]),Object.keys(group.matches?.[0]||{}),Object.keys(group.rounds?.[0]||{}))
+ d.updated=Date.now()
  d.games=JSON.parse(fs.readFileSync('network.json'))[id].games
+ d.table=group.members.map(x=>({...pick(x,'clubId wins draws losses points goals goalsAgainst rank'),name:d.table.find(y=>y.id===x.clubId)?.name,form:x.lastMatches.map(m=>pick(m,'matchId homeScore awayScore opponentId startDate side'))}))
+ d.reports={}
+ for(let m of d.table.find(x=>x.clubId===id).form){
+ let r=await get('matches/'+m.matchId+'/report')
+ if(r.home)d.reports[m.matchId]=['home','away'].map(side=>r[side].playersStats.map(x=>pick(x,'playerId position time goals assists rating shots shotsOnTarget saves passes goalsTimes yellowCards redCards xG')))
+ }
  d.stats=JSON.parse(fs.readFileSync('network.json'))[id].stats
  for(const p of []){
  let a=rows(await get('players/'+p.id+'/competitions'))
@@ -29,14 +37,3 @@ for(const id of [7,5567]){
 }
 if(!out[7].players.length||!out[5567].players.length)throw Error('No roster')
 fs.writeFileSync('network.json',JSON.stringify(out))
-console.log(execFileSync('python',['-c',`import requests,re
-from urllib.parse import urljoin
-url="https://app.playmfl.com/clubs/7/schedule"
-r=requests.get(url,timeout=12)
-print(r.status_code)
-for src in re.findall(r'src="([^"]+\\.js)"',r.text)[-5:]:
- u=urljoin(url,src)
- if not u.startswith("https://app.playmfl.com/"):continue
- js=requests.get(u,timeout=15).text
- for m in list(re.finditer(r'/matches[?"/\x60]|/standings',js))[:20]:print(js[m.start()-60:m.start()+100])
-`]).toString())
