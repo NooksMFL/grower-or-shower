@@ -1,0 +1,55 @@
+name: Season 19 scoreboard
+on:
+  push:
+    branches: [mercs-squad-s19]
+    paths: ['.github/workflows/live19.yml', 'tools/kickoff.txt']
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: msk-live19
+  cancel-in-progress: false
+jobs:
+  scores:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python - <<'PY'
+          import os,hashlib,requests,time,json
+          exec(open('tools/mercs_scan.py').read().split('out={}')[0])
+          url='https://metasuperkings.world/api/'
+          def now():return int(time.time()*1000)
+          def near(rounds):
+           return [m for r in rounds for m in r if -480000<=now()-m['startDate']<900000 and m['status']!='ENDED']
+          def send():
+           group=get('competitions/22384')['schedule']['stages'][0]['groups'][0]
+           rounds=[[{k:m.get(k) for k in ['matchId','startDate','homeClubId','awayClubId','homeScore','awayScore','status']} for m in r['matches']] for r in group['rounds']]
+           stamp=now()
+           body=json.dumps(dict(rounds=rounds,updated=stamp),separators=(',',':')).encode()
+           aud='msk19-'+hashlib.sha256(body).hexdigest()
+           jwt=requests.get(os.environ['ACTIONS_ID_TOKEN_REQUEST_URL']+'&audience='+aud,headers={'Authorization':'Bearer '+os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']},timeout=10).json()['value']
+           r=requests.post(url+'relay',data=body,headers={'Authorization':'Bearer '+jwt,'Content-Type':'application/json'},timeout=12,allow_redirects=False)
+           print('RELAY',r.status_code,r.text[:80] if r.headers.get('Content-Type','').startswith('application/json') else '',flush=True)
+           r.raise_for_status()
+           return rounds,stamp
+          start=now()
+          failures=0
+          while True:
+           try:
+            rounds,stamp=send()
+            if not near(rounds) or now()-start>1220000:
+             end=requests.get(url+'league',timeout=12).json()
+             print('VERIFY',end['source'],end['updated']>=stamp,len(end['rounds']),flush=True)
+             assert end['updated']>=stamp
+             break
+            failures=0
+           except Exception as e:
+            failures+=1
+            print(type(e).__name__)
+            if failures>=3:raise RuntimeError('Score feed unavailable') from None
+           time.sleep(15)
+          PY
