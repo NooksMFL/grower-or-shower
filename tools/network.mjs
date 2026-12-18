@@ -14,17 +14,11 @@ for(const id of [7,5567]){
  let d=out[id]={},s=await get('clubs/'+id+'/players')
  console.log(Object.keys(rows(s)[0]),Object.keys(rows(s)[0].metadata||{}));d.players=rows(s).map(x=>{let p=x.player||x;return {id:p.id,...pick(p.metadata||p,'firstName lastName age overall pace shooting passing dribbling defense physical goalkeeping height preferredFoot'),number:p.jerseyNumber,positions:p.metadata?.positions,nationalities:p.metadata?.nationalities}})
  d.games={}
- for(const path of ['competitions/22384/standings?division=1','competitions/22384/schedule?division=1','competitions/22384','matches?clubId='+id+'&limit=50&after=1797458399000','matches?clubId='+id+'&limit=50&startDate=1797458399000','matches?clubId='+id+'&limit=50&sortOrder=DESC','matches?clubId='+id+'&limit=50&status=ENDED','clubs/'+id]){
- let a=await get(path),b=rows(a);console.log(path,a.errorText||Object.keys(a).slice(-18),b.length)
- if(a.schedule)console.log('schedule keys',Object.keys(a.schedule).slice(0,4),Object.keys(Object.values(a.schedule)[0]||{}))
- if(path.includes('standings'))console.log('table',Object.keys(Object.values(a)[0]||{}))
- if(Array.isArray(b)&&b.length)console.log(b[0].id,b.at(-1).id)
- let games=[],table=[]
- function walk(o){if(!o||typeof o!=='object')return;if(o.homeTeamName&&o.awayTeamName)games.push(match(o))
- if(o.club?.name&&o.points!=null)table.push({name:o.club.name,...pick(o,'wins draws losses goalsScored goalsConceded points rank')})
- Object.values(o).forEach(walk)}
- walk(a);if(games.length)d.games[path]=games;if(table.length)d.table=table
- }
+ let table=await get('competitions/22384/standings?division=1')
+ d.table=rows(table).map(x=>pick(x,'name rank points id'))
+ let schedule=(await get('competitions/22384')).schedule
+ console.log('stage',Object.keys(schedule.stages[0]),JSON.stringify(schedule.stages[0]).slice(0,400))
+ d.games=JSON.parse(fs.readFileSync('network.json'))[id].games
  d.stats=JSON.parse(fs.readFileSync('network.json'))[id].stats
  for(const p of []){
  let a=rows(await get('players/'+p.id+'/competitions'))
@@ -35,3 +29,14 @@ for(const id of [7,5567]){
 }
 if(!out[7].players.length||!out[5567].players.length)throw Error('No roster')
 fs.writeFileSync('network.json',JSON.stringify(out))
+console.log(execFileSync('python',['-c',`import requests,re
+from urllib.parse import urljoin
+url="https://app.playmfl.com/clubs/7/schedule"
+r=requests.get(url,timeout=12)
+print(r.status_code)
+for src in re.findall(r'src="([^"]+\\.js)"',r.text)[-5:]:
+ u=urljoin(url,src)
+ if not u.startswith("https://app.playmfl.com/"):continue
+ js=requests.get(u,timeout=15).text
+ for m in list(re.finditer(r'/matches[?"/\x60]|/standings',js))[:20]:print(js[m.start()-60:m.start()+100])
+`]).toString())
