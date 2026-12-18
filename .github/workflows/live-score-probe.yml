@@ -13,11 +13,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: |
+      - env:
+          MFL_API_TOKEN: ${{ secrets.MFL_API_TOKEN }}
+        run: |
           python - <<'PY'
-          import requests,time
+          import requests,time,os,sys
+          token=os.getenv('MFL_API_TOKEN')
+          print('MFL token configured:',bool(token),flush=True)
+          if not token:sys.exit(0)
           base='https://api.playmfl.com/'
-          headers={'Accept':'application/json','User-Agent':'Meta Super Kings live score verification','Origin':'https://app.playmfl.com','Referer':'https://app.playmfl.com/'}
+          headers={'Accept':'application/json','User-Agent':'Meta Super Kings live score verification','Origin':'https://app.playmfl.com','Referer':'https://app.playmfl.com/','X-MFL-Api-Token':token}
           def get(path):
            r=requests.get(base+path,headers=headers,timeout=12)
            print(path,r.status_code,flush=True)
