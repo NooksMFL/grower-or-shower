@@ -1,0 +1,20 @@
+name: Club network snapshot
+on:
+  push:
+    branches: [mercs-squad-s19]
+    paths: ['tools/network.mjs', '.github/workflows/network.yml']
+permissions:
+  contents: write
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/network.mjs
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add network.json
+          git diff --cached --quiet || git commit -m 'Update public football data'
+          git push origin HEAD:mercs-squad-s19
