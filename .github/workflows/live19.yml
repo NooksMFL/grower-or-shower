@@ -2,7 +2,7 @@ name: Season 19 scoreboard
 on:
   push:
     branches: [mercs-squad-s19]
-    paths: ['.github/workflows/live19.yml', 'tools/kickoff.txt']
+    paths: ['.github/workflows/live19.yml', 'tools/kickoff.txt', 'tools/network.mjs']
 permissions:
   contents: read
   id-token: write
