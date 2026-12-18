@@ -12,18 +12,18 @@ const pick=(o,s)=>Object.fromEntries(s.split(' ').map(k=>[k,o?.[k]]).filter(([,v
 const match=m=>({...pick(m,'id startDate homeTeamName awayTeamName homeScore awayScore status'),comp:m.competition?.name,cid:m.competition?.id})
 for(const id of [7,5567]){
  let d=out[id]={},s=await get('clubs/'+id+'/players')
- d.players=rows(s).map(x=>{let p=x.player||x;return {id:p.id,...pick(p.metadata||p,'firstName lastName age overall pace shooting passing dribbling defense physical goalkeeping height preferredFoot'),number:x.number||p.number}})
+ console.log(Object.keys(rows(s)[0]),Object.keys(rows(s)[0].metadata||{}));d.players=rows(s).map(x=>{let p=x.player||x;return {id:p.id,...pick(p.metadata||p,'firstName lastName age overall pace shooting passing dribbling defense physical goalkeeping height preferredFoot'),number:x.number||p.number}})
  d.games={}
- for(const path of ['matches?clubId='+id+'&limit=50','clubs/'+id+'/matches','clubs/'+id+'/schedule','matches/feed?clubId='+id+'&limit=25','matches?competitionId=22384&limit=50','competitions/22384/matches']){
- let a=await get(path),b=rows(a);if(!Array.isArray(b))continue
- d.games[path]=b.filter(m=>m.competition?.id===22384||[m.homeSquad?.club?.id,m.awaySquad?.club?.id].includes(id)).map(match)
- console.log(Object.keys(a).slice(0,3),b.length)
+ for(const path of ['matches?clubId='+id,'matches?clubId='+id+'&limit=50&page=2','matches?clubId='+id+'&limit=50&order=DESC','matches?clubId='+id+'&limit=50&sort=DESC','competitions/22384','competitions/22384/standings','matches?competitionId=22384','matches?competitionIds=22384&limit=50']){
+ let a=await get(path),b=rows(a);console.log(path,a.errorText||Object.keys(a).slice(0,25),b.length)
+ if(Array.isArray(b)&&b.length){d.games[path]=b.map(match);console.log(b[0].id,b.at(-1).id)}
+ if(a.errorText===undefined&&path.includes('page=')&&b.length&&id===7)console.log('page',b[0].id)
  }
  d.stats={}
  for(const p of d.players){
  let a=rows(await get('players/'+p.id+'/competitions'))
  if(!Array.isArray(a))continue
- d.stats[p.id]=a.map(x=>({club:x.club?.name,comp:x.competition?.name,cid:x.competition?.id,date:x.competition?.startingDate,...pick(x,'season seasonId appearances matches matchesPlayed goals assists saves cleanSheets rating averageRating minutesPlayed'),...pick(x.stats,'appearances matches matchesPlayed goals assists saves cleanSheets rating averageRating minutesPlayed')}))
+ d.stats[p.id]=a.map(x=>({club:x.club?.name,comp:x.competition?.name,cid:x.competition?.id,date:x.competition?.startingDate,...pick(x,'season seasonId nbMatches goalsConceded wins losses draws time appearances matches matchesPlayed goals assists saves cleanSheets rating averageRating minutesPlayed'),...pick(x.stats,'nbMatches goalsConceded wins losses draws time appearances matches matchesPlayed goals assists saves cleanSheets rating averageRating minutesPlayed')}))
  if(p===d.players[0])console.log(Object.keys(a[0]||{}),Object.keys(a[0]?.stats||{}))
  }
 }
