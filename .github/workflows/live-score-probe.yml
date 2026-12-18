@@ -1,0 +1,36 @@
+name: Verify MFL live score endpoint
+on:
+  push:
+    branches: [mercs-squad-s19]
+    paths: ['.github/workflows/live-score-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python - <<'PY'
+          import requests,time
+          base='https://api.playmfl.com/'
+          headers={'Accept':'application/json','User-Agent':'Meta Super Kings live score verification','Origin':'https://app.playmfl.com','Referer':'https://app.playmfl.com/'}
+          def get(path):
+           r=requests.get(base+path,headers=headers,timeout=12)
+           print(path,r.status_code,flush=True)
+           return r.json() if r.ok else {}
+          def shape(x,depth=0):
+           if isinstance(x,dict):
+            return {k:(v if isinstance(v,(int,float,bool,type(None))) and any(s in k.lower() for s in ['score','minute','time','status','goal','period','duration']) else shape(v,depth+1) if depth<3 and isinstance(v,(dict,list)) else type(v).__name__) for k,v in x.items() if not any(s in k.lower() for s in ['token','wallet','address','email','owner','user','manager','staff','contract'])}
+           if isinstance(x,list):return {'count':len(x),'first':shape(x[0],depth+1) if x and depth<3 else None}
+           return type(x).__name__
+          spec=get('openapi.json')
+          print('MATCH_PATHS', [p for p in spec.get('paths',{}) if '/matches' in p],flush=True)
+          for endpoint in ['matches/3500858','matches/3500858/report']:
+           time.sleep(1)
+           data=get(endpoint)
+           print('SHAPE',str(shape(data))[:18000],flush=True)
+          PY
