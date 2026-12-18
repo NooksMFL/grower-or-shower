@@ -21,4 +21,4 @@ jobs:
              print('CHECK data',list(d),len(d.get('rounds',[])),[(x['matchId'],x['status'],x.get('homeScore'),x.get('awayScore')) for row in d.get('rounds',[])[:3] for x in row if {7,5567}&{x['homeClubId'],x['awayClubId']}])
            except Exception as e:print('CHECK',type(e).__name__)
           PY
-# 1797611180259
+# 1797611270601
