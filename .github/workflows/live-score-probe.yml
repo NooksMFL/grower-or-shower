@@ -22,11 +22,17 @@ jobs:
             return {k:(v if isinstance(v,(int,float,bool,type(None))) and any(s in k.lower() for s in ['score','minute','time','status','goal','period','duration']) else shape(v,depth+1) if depth<3 and isinstance(v,(dict,list)) else type(v).__name__) for k,v in x.items() if not any(s in k.lower() for s in ['token','wallet','address','email','owner','user','manager','staff','contract'])}
            if isinstance(x,list):return {'count':len(x),'first':shape(x[0],depth+1) if x and depth<3 else None}
            return type(x).__name__
-          for endpoint in ['matches/3500858','matches/3500858/report']:
+          try:
+           spec=get('openapi.json')
+           print('MATCH_PATHS', [p for p in spec.get('paths',{}) if '/matches' in p],flush=True)
+           for p,v in spec.get('paths',{}).items():
+            if '/matches' in p: print('MATCH_DOC',p,str(v.get('get',{}).get('summary')),str(v.get('get',{}).get('description'))[:700],flush=True)
+          except requests.HTTPError as e: print('Spec unavailable',e.response.status_code,flush=True)
+          for endpoint in ['matches/3500858/report']:
            time.sleep(1)
            try: data=get(endpoint)
            except requests.HTTPError as e:
             print('Endpoint unavailable:',e.response.status_code,flush=True)
-            break
+            continue
            print('SHAPE',str(shape(data))[:18000],flush=True)
           PY
