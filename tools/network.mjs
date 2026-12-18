@@ -12,15 +12,21 @@ const pick=(o,s)=>Object.fromEntries(s.split(' ').map(k=>[k,o?.[k]]).filter(([,v
 const match=m=>({...pick(m,'id startDate homeTeamName awayTeamName homeScore awayScore status'),comp:m.competition?.name,cid:m.competition?.id})
 for(const id of [7,5567]){
  let d=out[id]={},s=await get('clubs/'+id+'/players')
- console.log(Object.keys(rows(s)[0]),Object.keys(rows(s)[0].metadata||{}));d.players=rows(s).map(x=>{let p=x.player||x;return {id:p.id,...pick(p.metadata||p,'firstName lastName age overall pace shooting passing dribbling defense physical goalkeeping height preferredFoot'),number:x.number||p.number}})
+ console.log(Object.keys(rows(s)[0]),Object.keys(rows(s)[0].metadata||{}));d.players=rows(s).map(x=>{let p=x.player||x;return {id:p.id,...pick(p.metadata||p,'firstName lastName age overall pace shooting passing dribbling defense physical goalkeeping height preferredFoot'),number:p.jerseyNumber,positions:p.metadata?.positions,nationalities:p.metadata?.nationalities}})
  d.games={}
- for(const path of ['matches?clubId='+id,'matches?clubId='+id+'&limit=50&page=2','matches?clubId='+id+'&limit=50&order=DESC','matches?clubId='+id+'&limit=50&sort=DESC','competitions/22384','competitions/22384/standings','matches?competitionId=22384','matches?competitionIds=22384&limit=50']){
- let a=await get(path),b=rows(a);console.log(path,a.errorText||Object.keys(a).slice(0,25),b.length)
- if(Array.isArray(b)&&b.length){d.games[path]=b.map(match);console.log(b[0].id,b.at(-1).id)}
- if(a.errorText===undefined&&path.includes('page=')&&b.length&&id===7)console.log('page',b[0].id)
+ for(const path of ['competitions/22384/standings?division=1','competitions/22384/schedule?division=1','competitions/22384','matches?clubId='+id+'&limit=50&after=1797458399000','matches?clubId='+id+'&limit=50&startDate=1797458399000','matches?clubId='+id+'&limit=50&sortOrder=DESC','matches?clubId='+id+'&limit=50&status=ENDED','clubs/'+id]){
+ let a=await get(path),b=rows(a);console.log(path,a.errorText||Object.keys(a).slice(-18),b.length)
+ if(a.schedule)console.log('schedule keys',Object.keys(a.schedule).slice(0,4),Object.keys(Object.values(a.schedule)[0]||{}))
+ if(path.includes('standings'))console.log('table',Object.keys(Object.values(a)[0]||{}))
+ if(Array.isArray(b)&&b.length)console.log(b[0].id,b.at(-1).id)
+ let games=[],table=[]
+ function walk(o){if(!o||typeof o!=='object')return;if(o.homeTeamName&&o.awayTeamName)games.push(match(o))
+ if(o.club?.name&&o.points!=null)table.push({name:o.club.name,...pick(o,'wins draws losses goalsScored goalsConceded points rank')})
+ Object.values(o).forEach(walk)}
+ walk(a);if(games.length)d.games[path]=games;if(table.length)d.table=table
  }
- d.stats={}
- for(const p of d.players){
+ d.stats=JSON.parse(fs.readFileSync('network.json'))[id].stats
+ for(const p of []){
  let a=rows(await get('players/'+p.id+'/competitions'))
  if(!Array.isArray(a))continue
  d.stats[p.id]=a.map(x=>({club:x.club?.name,comp:x.competition?.name,cid:x.competition?.id,date:x.competition?.startingDate,...pick(x,'season seasonId nbMatches goalsConceded wins losses draws time appearances matches matchesPlayed goals assists saves cleanSheets rating averageRating minutesPlayed'),...pick(x.stats,'nbMatches goalsConceded wins losses draws time appearances matches matchesPlayed goals assists saves cleanSheets rating averageRating minutesPlayed')}))
