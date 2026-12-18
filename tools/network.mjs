@@ -18,7 +18,8 @@ for(const id of [7,5567]){
  d.table=rows(table).map(x=>pick(x,'name rank points id'))
  let schedule=(await get('competitions/22384')).schedule
  const group=schedule.stages[0].groups[0]
- console.log(Object.keys(group),Object.keys(group.members[0]),Object.keys(group.matches?.[0]||{}),Object.keys(group.rounds?.[0]||{}))
+ console.log('round',JSON.stringify(group.rounds[0].matches[0]).slice(0,550))
+ d.rounds=group.rounds.map(r=>r.matches.map(m=>pick(m,'id matchId homeClubId awayClubId homeId awayId home away startDate status homeScore awayScore')))
  d.updated=Date.now()
  d.games=JSON.parse(fs.readFileSync('network.json'))[id].games
  d.table=group.members.map(x=>({...pick(x,'clubId wins draws losses points goals goalsAgainst rank'),name:d.table.find(y=>y.id===x.clubId)?.name,form:x.lastMatches.map(m=>pick(m,'matchId homeScore awayScore opponentId startDate side'))}))
