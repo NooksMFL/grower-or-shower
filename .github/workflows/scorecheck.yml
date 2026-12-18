@@ -1,0 +1,24 @@
+name: Check club site public scores
+on:
+  push:
+    branches: [mercs-squad-s19]
+    paths: ['.github/workflows/scorecheck.yml']
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: |
+          python - <<'PY'
+          import requests
+          for path in ['/api/league','/api/vote?club=7&award=0','/network.html?club=7','/api/scores']:
+           try:
+            r=requests.get('https://metasuperkings.world'+path,timeout=12)
+            print('CHECK',path,r.status_code,r.headers.get('Content-Type'))
+            if r.headers.get('Content-Type','').startswith('application/json') and 'vote' not in path:
+             d=r.json()
+             print('CHECK data',list(d),len(d.get('rounds',[])),[(x['matchId'],x['status'],x.get('homeScore'),x.get('awayScore')) for row in d.get('rounds',[])[:3] for x in row if {7,5567}&{x['homeClubId'],x['awayClubId']}])
+           except Exception as e:print('CHECK',type(e).__name__)
+          PY
+# 1797611180259
