@@ -1,11 +1,11 @@
 import fs from 'node:fs'
 const out={},sleep=ms=>new Promise(r=>setTimeout(r,ms))
+import {execFileSync} from 'node:child_process'
 async function get(path){
- await sleep(280)
- try{const r=await fetch('https://api.playmfl.com/'+path,{headers:{Accept:'application/json',Origin:'https://app.playmfl.com',Referer:'https://app.playmfl.com/'},signal:AbortSignal.timeout(13000)})
- console.log(path,r.status)
- if(r.ok)return await r.json()}catch{}
- return []
+ await sleep(250)
+ try{return JSON.parse(execFileSync('python',['-c',`import sys
+exec(open('tools/mercs_scan.py').read().split('out={}')[0])
+print(json.dumps(get(sys.argv[1])))`,path],{maxBuffer:8000000}).toString().split('\n')[1])}catch{return []}
 }
 const rows=x=>Array.isArray(x)?x:x?.data||x?.matches||x?.players||x?.competitions||[]
 const pick=(o,s)=>Object.fromEntries(s.split(' ').map(k=>[k,o?.[k]]).filter(([,v])=>typeof v==='number'||typeof v==='string'&&!v.startsWith('0x')))
@@ -27,4 +27,5 @@ for(const id of [7,5567]){
  if(p===d.players[0])console.log(Object.keys(a[0]||{}),Object.keys(a[0]?.stats||{}))
  }
 }
+if(!out[7].players.length||!out[5567].players.length)throw Error('No roster')
 fs.writeFileSync('network.json',JSON.stringify(out))
