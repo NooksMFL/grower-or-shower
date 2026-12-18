@@ -1,5 +1,5 @@
 import fs from 'node:fs'
-const out={},sleep=ms=>new Promise(r=>setTimeout(r,ms))
+const previous=JSON.parse(fs.readFileSync('network.json')),out={},sleep=ms=>new Promise(r=>setTimeout(r,ms))
 import {execFileSync} from 'node:child_process'
 async function get(path){
  await sleep(250)
@@ -12,28 +12,36 @@ const pick=(o,s)=>Object.fromEntries(s.split(' ').map(k=>[k,o?.[k]]).filter(([,v
 const match=m=>({...pick(m,'id startDate homeTeamName awayTeamName homeScore awayScore status'),comp:m.competition?.name,cid:m.competition?.id})
 for(const id of [7,5567]){
  let d=out[id]={},s=await get('clubs/'+id+'/players')
- console.log(Object.keys(rows(s)[0]),Object.keys(rows(s)[0].metadata||{}));d.players=rows(s).map(x=>{let p=x.player||x;return {id:p.id,...pick(p.metadata||p,'firstName lastName age overall pace shooting passing dribbling defense physical goalkeeping height preferredFoot'),number:p.jerseyNumber,positions:p.metadata?.positions,nationalities:p.metadata?.nationalities}})
+ d.players=rows(s).map(x=>{let p=x.player||x;return {id:p.id,...pick(p.metadata||p,'firstName lastName age overall pace shooting passing dribbling defense physical goalkeeping height preferredFoot'),number:p.jerseyNumber,positions:p.metadata?.positions,nationalities:p.metadata?.nationalities}})
  d.games={}
  let table=await get('competitions/22384/standings?division=1')
  d.table=rows(table).map(x=>pick(x,'name rank points id'))
  let schedule=(await get('competitions/22384')).schedule
  const group=schedule.stages[0].groups[0]
- console.log('round',JSON.stringify(group.rounds[0].matches[0]).slice(0,550))
+
  d.rounds=group.rounds.map(r=>r.matches.map(m=>pick(m,'id matchId homeClubId awayClubId homeId awayId home away startDate status homeScore awayScore')))
  d.updated=Date.now()
  d.games=JSON.parse(fs.readFileSync('network.json'))[id].games
  d.table=group.members.map(x=>({...pick(x,'clubId wins draws losses points goals goalsAgainst rank'),name:d.table.find(y=>y.id===x.clubId)?.name,form:x.lastMatches.map(m=>pick(m,'matchId homeScore awayScore opponentId startDate side'))}))
- d.reports={}
+ if(!d.table.every(t=>t.name)||d.rounds.length!==22||d.players.length<11)throw Error('Incomplete snapshot')
+ d.reports=previous[id].reports||{}
+ d.moves=previous[id].moves||[]
+ for(let [list,other,change] of [[d.players,previous[id].players,'Joined'],[previous[id].players,d.players,'Left']])for(let p of list)if(!other.some(q=>q.id===p.id))d.moves.push({at:d.updated,change,name:p.firstName+' '+p.lastName})
+ d.growth=previous[id].growth||{}
+ for(let p of d.players){let history=d.growth[p.id]??=[];if(history.at(-1)?.[1]!==p.overall)history.push([p.age,p.overall])}
+ d.statsAt=previous[id].statsAt||0
+ let update=d.updated-d.statsAt>86400000
  for(let m of d.table.find(x=>x.clubId===id).form){
- let r=await get('matches/'+m.matchId+'/report')
+ if(d.reports[m.matchId])continue;update=true;let r=await get('matches/'+m.matchId+'/report')
  if(r.home)d.reports[m.matchId]=['home','away'].map(side=>r[side].playersStats.map(x=>pick(x,'playerId position time goals assists rating shots shotsOnTarget saves passes goalsTimes yellowCards redCards xG')))
  }
  d.stats=JSON.parse(fs.readFileSync('network.json'))[id].stats
- for(const p of []){
+ if(update)d.statsAt=d.updated
+ for(const p of update?d.players:[]){
  let a=rows(await get('players/'+p.id+'/competitions'))
- if(!Array.isArray(a))continue
+ if(!Array.isArray(a)||!a.length)continue
  d.stats[p.id]=a.map(x=>({club:x.club?.name,comp:x.competition?.name,cid:x.competition?.id,date:x.competition?.startingDate,...pick(x,'season seasonId nbMatches goalsConceded wins losses draws time appearances matches matchesPlayed goals assists saves cleanSheets rating averageRating minutesPlayed'),...pick(x.stats,'nbMatches goalsConceded wins losses draws time appearances matches matchesPlayed goals assists saves cleanSheets rating averageRating minutesPlayed')}))
- if(p===d.players[0])console.log(Object.keys(a[0]||{}),Object.keys(a[0]?.stats||{}))
+
  }
 }
 if(!out[7].players.length||!out[5567].players.length)throw Error('No roster')
