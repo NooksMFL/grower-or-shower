@@ -9,6 +9,10 @@ print(json.dumps(get(sys.argv[1])))`,path],{maxBuffer:8000000}).toString().split
 }
 const rows=x=>Array.isArray(x)?x:x?.data||x?.matches||x?.players||x?.competitions||[]
 const pick=(o,s)=>Object.fromEntries(s.split(' ').map(k=>[k,o?.[k]]).filter(([,v])=>typeof v==='number'||typeof v==='string'&&!v.startsWith('0x')))
+const competitions=await get('competitions')
+console.log('Competition list',Object.keys(competitions).slice(0,5),competitions.errorText,rows(competitions).length)
+const cups=rows(competitions).filter(x=>x.name==='Titans Cup'&&x.startingDate>=1797458400000).map(x=>x.id)
+console.log('Cup',cups)
 const match=m=>({...pick(m,'id startDate homeTeamName awayTeamName homeScore awayScore status'),comp:m.competition?.name,cid:m.competition?.id})
 for(const id of [7,5567]){
  let d=out[id]={},s=await get('clubs/'+id+'/players')
@@ -30,7 +34,18 @@ for(const id of [7,5567]){
  }
  }
  const club=await get('clubs/'+id)
- console.log('squad fields',Object.keys(club.squads?.[0]||{}))
+ const detail=await get('matches/'+(id===7?3500792:3500810))
+ console.log('detail',Object.keys(detail),Object.keys(detail.homeCoach||{}))
+ d.cup=previous[id].cup||[]
+ let cupId=cups[0]||Object.values(previous[id].stats).flat().find(x=>x.comp==='Titans Cup'&&x.date>=1797458400000)?.cid
+ if(cupId){
+ let comp=await get('competitions/'+cupId),games=[]
+ for(let group of comp.schedule?.stages?.[0]?.groups||[])for(let round of group.rounds||[])for(let m of round.matches||[])if([m.homeClubId,m.awayClubId].includes(id)){
+ let opp=await get('clubs/'+(m.homeClubId===id?m.awayClubId:m.homeClubId))
+ if(opp.name)games.push({...pick(m,'matchId homeClubId awayClubId startDate status homeScore awayScore'),opponent:opp.name})
+ }
+ if(games.length)d.cup=games
+ }
  const history=await get('clubs/'+id+'/history')
  d.record=history.record?pick(history.record,'wins draws losses cleanSheets goalsScored goalsConceded'):previous[id].record
  d.leaders=previous[id].leaders||{}
@@ -45,7 +60,7 @@ for(const id of [7,5567]){
  for(let p of d.players){let history=d.growth[p.id]??=[];if(history.at(-1)?.[1]!==p.overall)history.push([p.age,p.overall])}
  d.statsAt=previous[id].statsAt||0
  let update=d.updated-d.statsAt>86400000
- for(let m of d.table.find(x=>x.clubId===id).form){
+ for(let m of [...d.table.find(x=>x.clubId===id).form,...d.cup.filter(m=>m.status==="ENDED")]){
  if(d.reports[m.matchId])continue;update=true;let r=await get('matches/'+m.matchId+'/report')
  if(r.home)d.reports[m.matchId]=['home','away'].map(side=>r[side].playersStats.map(x=>pick(x,'playerId position time goals assists rating shots shotsOnTarget saves passes goalsTimes yellowCards redCards xG')))
  }
