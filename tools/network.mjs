@@ -21,6 +21,20 @@ for(const id of [7,5567]){
 
  d.rounds=group.rounds.map(r=>r.matches.map(m=>pick(m,'id matchId homeClubId awayClubId homeId awayId home away startDate status homeScore awayScore')))
  d.updated=Date.now()
+ d.archive=previous[id].archive||[]
+ if(!d.archive.length){
+ const seasons=Object.values(previous[id].stats).flat().filter(x=>x.club===previous[id].table.find(t=>t.clubId===id).name&&x.comp==='Diamond League'&&x.cid<22384)
+ for(const cid of [...new Set(seasons.map(x=>x.cid))].sort((a,b)=>b-a).slice(0,18)){
+ const comp=await get('competitions/'+cid)
+ for(const gr of comp.schedule?.stages?.[0]?.groups||[])for(const r of gr.rounds||[])for(const m of r.matches||[])if([m.homeClubId,m.awayClubId].includes(id)&&m.status==='ENDED')d.archive.push(pick(m,'matchId homeClubId awayClubId startDate homeScore awayScore'))
+ }
+ }
+ const club=await get('clubs/'+id)
+ console.log('squad fields',Object.keys(club.squads?.[0]||{}))
+ const history=await get('clubs/'+id+'/history')
+ d.record=history.record?pick(history.record,'wins draws losses cleanSheets goalsScored goalsConceded'):previous[id].record
+ d.leaders=previous[id].leaders||{}
+ for(const [k,v] of Object.entries({Goals:'topScorers',Assists:'topAssists',Saves:'topSaves',Appearances:'mostAppearances',Rating:'topRatings'}))if(history[v]?.allTime)d.leaders[k]=history[v].allTime.filter(x=>k!=='Rating'||x.appearances>=50).map(x=>[x.player.id,x.player.firstName+' '+x.player.lastName,x.value,x.appearances])
  d.games=JSON.parse(fs.readFileSync('network.json'))[id].games
  d.table=group.members.map(x=>({...pick(x,'clubId wins draws losses points goals goalsAgainst rank'),name:d.table.find(y=>y.id===x.clubId)?.name,form:x.lastMatches.map(m=>pick(m,'matchId homeScore awayScore opponentId startDate side'))}))
  if(!d.table.every(t=>t.name)||d.rounds.length!==22||d.players.length<11)throw Error('Incomplete snapshot')
