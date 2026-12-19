@@ -71,6 +71,38 @@ def main():
                     rows.append(entry); report["stopped"] = str(e); break
             rows.append(entry)
         if report["stopped"]: break
+    # Round 2: squads and wallet staff contracts (wallets are used, never saved).
+    report["round2"] = {}
+    if not report["stopped"]:
+        for club, cid in CLUBS.items():
+            rows = report["round2"][club] = []
+            try:
+                info = client.request("GET", f"/clubs/{cid}") or {}
+            except MFLError as e:
+                rows.append({"route": "/clubs/{cid}", "error": str(e)}); continue
+            squads = info.get("squads") if isinstance(info.get("squads"), list) else []
+            owner = info.get("ownedBy") if isinstance(info.get("ownedBy"), dict) else {}
+            rows.append({"squads_shape": shape(squads), "ownedBy_keys": shape(owner)})
+            targets = []
+            for sq in squads[:3]:
+                sid = sq.get("id") if isinstance(sq, dict) else None
+                if sid:
+                    targets += [(f"/squads/{sid}", None, "/squads/{sid}"), (f"/squads/{sid}/history", None, "/squads/{sid}/history")]
+            wallet = owner.get("walletAddress")
+            if wallet:
+                targets.append(("/clubs", {"walletAddress": wallet, "withStaffContracts": "true"}, "/clubs?walletAddress=<owner>&withStaffContracts=true"))
+            for path, params, label in targets:
+                entry = {"route": label}
+                try:
+                    data = client.request("GET", path, params=params)
+                    staff = []; staff_rows(data, staff)
+                    entry.update(status=200, shape=shape(data), staff=staff[:60])
+                except MFLError as e:
+                    entry.update(status=e.status, error=str(e))
+                    if e.stop:
+                        rows.append(entry); report["stopped"] = str(e); break
+                rows.append(entry)
+            if report["stopped"]: break
     report["signed_in"] = bool(client.access)
     os.makedirs("research", exist_ok=True)
     with open("research/manager_history_probe.json", "w", encoding="utf-8") as f:
