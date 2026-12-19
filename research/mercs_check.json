@@ -1,14 +1,42 @@
 {
- "checked_at": "2026-12-19T21:33:03.661658+00:00",
- "failed": "MFLError",
- "where": [
-  "    det = c.get(f\"/matches/{m['id']}\")",
-  "          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
-  "  File \"/home/runner/work/grower-or-shower/grower-or-shower/mfl/client.py\", line 167, in get",
-  "    return self.request(\"GET\", path, params={k: v for k, v in params.items() if v is not None} or None)",
-  "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
-  "  File \"/home/runner/work/grower-or-shower/grower-or-shower/mfl/client.py\", line 135, in request",
-  "    raise MFLError(f\"MFL returned HTTP {r.status_code} for {path}.\", r.status_code,",
-  "mfl.client.MFLError: MFL returned HTTP 404 for /matches/3500910."
- ]
+ "checked_at": "2026-12-19T21:34:51.488253+00:00",
+ "steps": [
+  {
+   "step": "club",
+   "ok": true
+  },
+  {
+   "step": "spec",
+   "ok": false,
+   "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+   "where": [
+    "  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py\", line 1120, in json",
+    "    raise RequestsJSONDecodeError(e.msg, e.doc, e.pos)",
+    "requests.exceptions.JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   ]
+  },
+  {
+   "step": "main",
+   "ok": true
+  }
+ ],
+ "club": {
+  "id": 7,
+  "name": "Meta Mercenaries",
+  "division": 1
+ },
+ "paths": [],
+ "matches_params": [],
+ "attempts": [
+  {
+   "params": {
+    "squadId": 22,
+    "limit": 30
+   },
+   "count": 30
+  }
+ ],
+ "upcoming": [],
+ "recent": [],
+ "league_competition_id": null
 }
