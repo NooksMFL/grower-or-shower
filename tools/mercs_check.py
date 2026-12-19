@@ -46,15 +46,19 @@ def main():
         out["squad_ids"] = squads
     except MFLError as e:
         out["club_error"] = str(e); squads = []
-    tries = [("/matches/feed", {"clubId": CID, "limit": 15}),
-             (f"/clubs/{CID}/matches", None)]
+    tries = []
     for sid in squads[:2]:
-        tries += [("/matches/feed", {"squadId": sid, "limit": 15}), (f"/squads/{sid}/matches", None)]
+        tries += [(f"/squads/{sid}/matches", None), ("/matches/feed", {"squadId": sid, "limit": 25}),
+                  ("/matches/feed", {"squadIds": sid, "limit": 25})]
+    tries += [(f"/clubs/{CID}/matches", None), (f"/clubs/{CID}/matches/history", None),
+              (f"/clubs/{CID}/schedule", None), ("/matches/feed", {"clubIds": CID, "limit": 25})]
     matches = []
     for path, params in tries:
         rec = {"route": path, "params": params}
         try:
             rows = [r for r in unwrap_list(c.request("GET", path, params=params)) if isinstance(r, dict)]
+            rec["total"] = len(rows)
+            rows = [r for r in rows if CID in (side(r, "home")["club_id"], side(r, "away")["club_id"])]
             rec["count"] = len(rows)
             if rows:
                 rec["first_keys"] = sorted(rows[0].keys())[:50]
@@ -67,6 +71,7 @@ def main():
         out["attempts"].append(rec)
         if matches:
             break
+    matches.sort(key=lambda m: pick(m, "startDate", "date") or 0, reverse=True)
     out["matches"] = [summary(m) for m in matches[:15]]
     done = [m for m in matches if str(pick(m, "status", "matchStatus", "state") or "").upper() in ("ENDED", "FINISHED", "COMPLETED", "FULL_TIME", "PLAYED")]
     if done:
