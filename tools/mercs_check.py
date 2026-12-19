@@ -114,4 +114,11 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as exc:
+        import traceback
+        os.makedirs("research", exist_ok=True)
+        tb = traceback.format_exc().splitlines()[-8:]
+        json.dump({"checked_at": datetime.now(timezone.utc).isoformat(), "failed": type(exc).__name__,
+                   "where": tb}, open("research/mercs_check.json", "w"), indent=1)
