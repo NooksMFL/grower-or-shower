@@ -67,4 +67,4 @@ for(const id of [7,5567]){
 }
 if(!out[7].players.length||!out[5567].players.length)throw Error('No roster')
 fs.writeFileSync('network.json',JSON.stringify(out))
-// Snapshot request 2026-12-19T09Z
+// Snapshot request 2026-12-19T10Z
