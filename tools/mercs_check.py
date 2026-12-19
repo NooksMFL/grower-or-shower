@@ -46,7 +46,23 @@ def main():
         out["squad_ids"] = squads
     except MFLError as e:
         out["club_error"] = str(e); squads = []
+    # Official reference (guide.playmfl.com/llms.txt): keep only match-related lines.
+    try:
+        import requests, re as _re
+        doc = requests.get("https://guide.playmfl.com/llms.txt", timeout=20, headers={"User-Agent": "NooksMFL-tools/1.0"})
+        out["doc_status"] = doc.status_code
+        lines = doc.text.splitlines()
+        links = [l for l in lines if _re.search(r"match|openapi|squad|club", l, _re.I)][:80]
+        out["doc_lines"] = links
+        for l in lines:
+            m = _re.search(r"\((https?://[^)]+(openapi|api)[^)]*)\)", l, _re.I)
+            if m and "doc_api_url" not in out: out["doc_api_url"] = m.group(1)
+    except Exception as e:
+        out["doc_error"] = type(e).__name__
     tries = []
+    for sid in squads[:2]:
+        tries += [("/matches", {"squadId": sid, "limit": 15}), ("/matches", {"squadId": sid, "past": "true", "limit": 15})]
+    tries += [("/matches", {"clubId": CID, "limit": 15})]
     for sid in squads[:2]:
         tries += [(f"/squads/{sid}/matches", None), ("/matches/feed", {"squadId": sid, "limit": 25}),
                   ("/matches/feed", {"squadIds": sid, "limit": 25})]
