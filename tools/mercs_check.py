@@ -49,7 +49,7 @@ def main():
     out["matches_params"] = [{"name": p.get("name"), "schema": p.get("schema"), "desc": (p.get("description") or "")[:100]} for p in mp]
     names = {p.get("name") for p in mp}
     combos = [{"squadId": sid, "upcoming": "true", "live": "true", "limit": 10},
-              {"squadId": sid, "past": "true", "onlyCompetitive": "true", "limit": 15}]
+              {"squadId": sid, "past": "true", "onlyCompetitions": "true", "limit": 15}]
     if "sorts" in names: combos.append({"squadId": sid, "sorts": "startDate", "sortsOrders": "DESC", "limit": 30})
     allm = {}
     out["attempts"] = []
@@ -86,7 +86,20 @@ def main():
         rows = unwrap_list(table, ("data", "standings", "items", "results", "rows")) if table is not None else []
         out["table_first_keys"] = sorted(rows[0].keys()) if rows and isinstance(rows[0], dict) else None
         out["table"] = rows[:20]
-    os.makedirs("research", exist_ok=True)
+    def params_of(path):
+        return [{"name": p.get("name"), "in": p.get("in"), "required": p.get("required"), "schema": p.get("schema")}
+                for p in ((paths.get(path) or {}).get("get") or {}).get("parameters", []) if isinstance(p, dict)]
+    out["standings_params"] = {k: params_of(k) for k in ("/competitions/{competitionId}/standings", "/clubs/{clubId}/standings")}
+    if comp_id:
+        for path, params in ((f"/clubs/{CID}/standings", None), (f"/competitions/{comp_id}/standings", {"clubId": CID}),
+                             (f"/competitions/{comp_id}/standings", {"squadId": sid})):
+            t = step(f"table {path} {params}", lambda path=path, params=params: c.request("GET", path, params=params))
+            if t:
+                rows = unwrap_list(t, ("data", "standings", "items", "results", "rows")) or (t if isinstance(t, list) else [])
+                out["table_source"] = [path, params]
+                out["table_raw_keys"] = sorted(t.keys()) if isinstance(t, dict) else None
+                out["table"] = rows[:24] if rows else t
+                break
 
 
 if __name__ == "__main__":
