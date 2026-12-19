@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-19T21:17:59.451624+00:00",
+ "checked_at": "2026-12-19T21:20:38.585764+00:00",
  "clubs": {
   "Meta Mercenaries": [
    {
@@ -173,5 +173,77 @@
   ]
  },
  "stopped": null,
+ "round2": {
+  "Meta Mercenaries": [
+   {
+    "squads_shape": {
+     "list_length": 1,
+     "first_item_keys": [
+      "id",
+      "type"
+     ]
+    },
+    "ownedBy_keys": [
+     "avatar",
+     "country",
+     "lastActive",
+     "name",
+     "twitter",
+     "walletAddress"
+    ]
+   },
+   {
+    "route": "/squads/{sid}",
+    "status": 404,
+    "error": "MFL returned HTTP 404 for /squads/22."
+   },
+   {
+    "route": "/squads/{sid}/history",
+    "status": 404,
+    "error": "MFL returned HTTP 404 for /squads/22/history."
+   },
+   {
+    "route": "/clubs?walletAddress=<owner>&withStaffContracts=true",
+    "status": 400,
+    "error": "MFL returned HTTP 400 for /clubs."
+   }
+  ],
+  "Chennai Super Kings": [
+   {
+    "squads_shape": {
+     "list_length": 1,
+     "first_item_keys": [
+      "id",
+      "type"
+     ]
+    },
+    "ownedBy_keys": [
+     "avatar",
+     "avatarFlair",
+     "country",
+     "lastActive",
+     "name",
+     "profileBanner",
+     "twitter",
+     "walletAddress"
+    ]
+   },
+   {
+    "route": "/squads/{sid}",
+    "status": 404,
+    "error": "MFL returned HTTP 404 for /squads/102583."
+   },
+   {
+    "route": "/squads/{sid}/history",
+    "status": 404,
+    "error": "MFL returned HTTP 404 for /squads/102583/history."
+   },
+   {
+    "route": "/clubs?walletAddress=<owner>&withStaffContracts=true",
+    "status": 400,
+    "error": "MFL returned HTTP 400 for /clubs."
+   }
+  ]
+ },
  "signed_in": false
 }
