@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-19T21:34:51.488253+00:00",
+ "checked_at": "2026-12-19T21:35:37.660261+00:00",
  "steps": [
   {
    "step": "club",
@@ -7,12 +7,20 @@
   },
   {
    "step": "spec",
+   "ok": true
+  },
+  {
+   "step": "competition",
+   "ok": true
+  },
+  {
+   "step": "table /competitions/22384/standings",
    "ok": false,
-   "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+   "error": "MFLError: MFL returned HTTP 400 for /competitions/22384/standings.",
    "where": [
-    "  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py\", line 1120, in json",
-    "    raise RequestsJSONDecodeError(e.msg, e.doc, e.pos)",
-    "requests.exceptions.JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    "  File \"/home/runner/work/grower-or-shower/grower-or-shower/mfl/client.py\", line 135, in request",
+    "    raise MFLError(f\"MFL returned HTTP {r.status_code} for {path}.\", r.status_code,",
+    "mfl.client.MFLError: MFL returned HTTP 400 for /competitions/22384/standings."
    ]
   },
   {
@@ -25,18 +33,331 @@
   "name": "Meta Mercenaries",
   "division": 1
  },
- "paths": [],
- "matches_params": [],
+ "paths": [
+  "/clubs",
+  "/clubs/players",
+  "/clubs/{clubId}",
+  "/clubs/{clubId}/competitions",
+  "/clubs/{clubId}/history",
+  "/clubs/{clubId}/kits",
+  "/clubs/{clubId}/players",
+  "/clubs/{clubId}/standings",
+  "/clubs/{clubId}/training/facilities",
+  "/competitions",
+  "/competitions/seasonHistory",
+  "/competitions/{competitionId}",
+  "/competitions/{competitionId}/clubs",
+  "/competitions/{competitionId}/leaderboards",
+  "/competitions/{competitionId}/results",
+  "/competitions/{competitionId}/standings",
+  "/leaderboards/clubs/global",
+  "/matches",
+  "/matches/feed",
+  "/matches/{matchId}",
+  "/matches/{matchId}/lastFive",
+  "/matches/{matchId}/report",
+  "/players/{playerId}/competitions",
+  "/players/{playerId}/matches/stats",
+  "/special-events/xmas/cups/{competitionId}"
+ ],
+ "matches_params": [
+  {
+   "name": "walletAddress",
+   "schema": {
+    "type": "string",
+    "pattern": "^(0x|e_)[0-9a-f]{16}$"
+   },
+   "desc": ""
+  },
+  {
+   "name": "clubId",
+   "schema": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "desc": ""
+  },
+  {
+   "name": "squadId",
+   "schema": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "desc": ""
+  },
+  {
+   "name": "squad2Id",
+   "schema": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "desc": ""
+  },
+  {
+   "name": "withUserPlayers",
+   "schema": {
+    "type": "boolean"
+   },
+   "desc": ""
+  },
+  {
+   "name": "withUserClubs",
+   "schema": {
+    "type": "boolean"
+   },
+   "desc": ""
+  },
+  {
+   "name": "asCoach",
+   "schema": {
+    "type": "boolean"
+   },
+   "desc": ""
+  },
+  {
+   "name": "type",
+   "schema": {
+    "enum": [
+     "FRIENDLY",
+     "QUEST",
+     "LEAGUE",
+     "CUP",
+     "GOAL_RUSH",
+     "RALLY",
+     "ARENA",
+     "XMAS"
+    ],
+    "type": "string"
+   },
+   "desc": ""
+  },
+  {
+   "name": "onlyCompetitions",
+   "schema": {
+    "type": "boolean"
+   },
+   "desc": ""
+  },
+  {
+   "name": "onlyFriendliesHome",
+   "schema": {
+    "type": "boolean"
+   },
+   "desc": ""
+  },
+  {
+   "name": "live",
+   "schema": {
+    "type": "boolean"
+   },
+   "desc": ""
+  },
+  {
+   "name": "upcoming",
+   "schema": {
+    "type": "boolean"
+   },
+   "desc": ""
+  },
+  {
+   "name": "past",
+   "schema": {
+    "type": "boolean"
+   },
+   "desc": ""
+  },
+  {
+   "name": "afterMatchId",
+   "schema": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "desc": ""
+  },
+  {
+   "name": "beforeMatchId",
+   "schema": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "desc": ""
+  },
+  {
+   "name": "limit",
+   "schema": {
+    "type": "integer",
+    "minimum": 0,
+    "maximum": 200
+   },
+   "desc": ""
+  },
+  {
+   "name": "beforeDate",
+   "schema": {
+    "type": "number"
+   },
+   "desc": "Timestamp (milliseconds)"
+  }
+ ],
  "attempts": [
   {
    "params": {
     "squadId": 22,
-    "limit": 30
+    "upcoming": "true",
+    "live": "true",
+    "limit": 10
    },
-   "count": 30
+   "count": 10
+  },
+  {
+   "params": {
+    "squadId": 22,
+    "past": "true",
+    "onlyCompetitive": "true",
+    "limit": 15
+   },
+   "error": "MFL returned HTTP 400 for /matches."
   }
  ],
- "upcoming": [],
+ "upcoming": [
+  {
+   "id": 3500954,
+   "status": "PLANNED",
+   "type": "LEAGUE",
+   "date": 1797717600000,
+   "competition": "Diamond League",
+   "competition_id": 22384,
+   "home": "ús Abe",
+   "home_score": 0,
+   "home_coach": "0x4de7c253e74b7aa3",
+   "away": "Meta Mercenaries",
+   "away_score": 0,
+   "away_coach": "0x7e443b8a4f303110"
+  },
+  {
+   "id": 3500999,
+   "status": "PLANNED",
+   "type": "LEAGUE",
+   "date": 1797804000000,
+   "competition": "Diamond League",
+   "competition_id": 22384,
+   "home": "서울의 철돼지",
+   "home_score": 0,
+   "home_coach": "0x424a34c109211c6a",
+   "away": "Meta Mercenaries",
+   "away_score": 0,
+   "away_coach": "0x7e443b8a4f303110"
+  },
+  {
+   "id": 3563095,
+   "status": "PLANNED",
+   "type": "CUP",
+   "date": 1797876000000,
+   "competition": "Titans Cup",
+   "competition_id": 23049,
+   "home": "Meta Mercenaries",
+   "home_score": 0,
+   "home_coach": "0x7e443b8a4f303110",
+   "away": "Atlético Ciudad de México",
+   "away_score": 0,
+   "away_coach": "0x30e3a2c7ca5919e2"
+  },
+  {
+   "id": 3501161,
+   "status": "PLANNED",
+   "type": "LEAGUE",
+   "date": 1797890400000,
+   "competition": "Diamond League",
+   "competition_id": 22384,
+   "home": "Meta Mercenaries",
+   "home_score": 0,
+   "home_coach": "0x7e443b8a4f303110",
+   "away": "BFC Barcelona",
+   "away_score": 0,
+   "away_coach": "0xf2a14292f6a817fc"
+  },
+  {
+   "id": 3501183,
+   "status": "PLANNED",
+   "type": "LEAGUE",
+   "date": 1797976800000,
+   "competition": "Diamond League",
+   "competition_id": 22384,
+   "home": "San Diego Gunners",
+   "home_score": 0,
+   "home_coach": "0x250d964c6d9909b7",
+   "away": "Meta Mercenaries",
+   "away_score": 0,
+   "away_coach": "0x7e443b8a4f303110"
+  },
+  {
+   "id": 3563113,
+   "status": "PLANNED",
+   "type": "CUP",
+   "date": 1798048800000,
+   "competition": "Titans Cup",
+   "competition_id": 23049,
+   "home": "Magos de Madrid",
+   "home_score": 0,
+   "home_coach": "0x64c6a9bd7eaa2a8f",
+   "away": "Meta Mercenaries",
+   "away_score": 0,
+   "away_coach": "0x7e443b8a4f303110"
+  }
+ ],
  "recent": [],
- "league_competition_id": null
+ "league_competition_id": 22384,
+ "competition_keys": [
+  "allowRegistrationsWhenLive",
+  "areRegistrationsOpen",
+  "autoSendRewards",
+  "cancelIfNotFilled",
+  "clubScope",
+  "code",
+  "description",
+  "disableSignings",
+  "entryFeesAmount",
+  "entryFeesCurrency",
+  "experimentalEngine",
+  "featured",
+  "format",
+  "hasPassword",
+  "hasTrophy",
+  "hidden",
+  "id",
+  "inactiveClubsOnly",
+  "matchConditions",
+  "maxParticipants",
+  "name",
+  "nbParticipants",
+  "noFatigue",
+  "normalizedOverall",
+  "order",
+  "primaryColor",
+  "prizePool",
+  "refundOnUnregister",
+  "registrationConditions",
+  "rewards",
+  "root",
+  "schedule",
+  "season",
+  "startingDate",
+  "status",
+  "subType",
+  "subtitle",
+  "type",
+  "withAlliances",
+  "withXp"
+ ],
+ "competition": {
+  "id": 22384,
+  "name": "Diamond League",
+  "type": "LEAGUE",
+  "status": "LIVE",
+  "startingDate": 1797458400000,
+  "nbRounds": null,
+  "currentRound": null
+ },
+ "table_first_keys": null,
+ "table": []
 }
