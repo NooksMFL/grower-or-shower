@@ -42,19 +42,15 @@ def main():
     club = step("club", lambda: c.get(f"/clubs/{CID}")) or {}
     sid = next((s.get("id") for s in club.get("squads") or [] if isinstance(s, dict)), 22)
     out["club"] = {k: club.get(k) for k in ("id", "name", "division")}
-    spec = step("spec", lambda: requests.get("https://api.playmfl.com/openapi.json", timeout=20,
-                                             headers={"User-Agent": "NooksMFL-tools/1.0"}).json()) or {}
+    spec = step("spec", lambda: c.get("/openapi.json")) or {}
     paths = spec.get("paths") or {}
     out["paths"] = sorted(p for p in paths if any(w in p for w in ("match", "competition", "standing", "squad", "club")))
     mp = [p for p in ((paths.get("/matches") or {}).get("get") or {}).get("parameters", []) if isinstance(p, dict)]
     out["matches_params"] = [{"name": p.get("name"), "schema": p.get("schema"), "desc": (p.get("description") or "")[:100]} for p in mp]
     names = {p.get("name") for p in mp}
-    combos = [{"squadId": sid, "limit": 30}]
-    for flag in ("upcoming", "future", "notStarted"):
-        if flag in names: combos.insert(0, {"squadId": sid, flag: "true", "limit": 30})
-    if "status" in names: combos.insert(0, {"squadId": sid, "status": "PLANNED", "limit": 30})
+    combos = [{"squadId": sid, "upcoming": "true", "live": "true", "limit": 10},
+              {"squadId": sid, "past": "true", "onlyCompetitive": "true", "limit": 15}]
     if "sorts" in names: combos.append({"squadId": sid, "sorts": "startDate", "sortsOrders": "DESC", "limit": 30})
-    if "past" in names: combos.append({"squadId": sid, "past": "true", "limit": 30})
     allm = {}
     out["attempts"] = []
     for params in combos:
