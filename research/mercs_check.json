@@ -1,31 +1,52 @@
 {
- "checked_at": "2026-12-19T21:24:22.655723+00:00",
+ "checked_at": "2026-12-19T21:25:28.572430+00:00",
  "attempts": [
+  {
+   "route": "/squads/22/matches",
+   "params": null,
+   "error": "MFL returned HTTP 404 for /squads/22/matches."
+  },
   {
    "route": "/matches/feed",
    "params": {
-    "clubId": 7,
-    "limit": 15
+    "squadId": 22,
+    "limit": 25
    },
-   "count": 12,
-   "first_keys": [
-    "awayCoach",
-    "awayScore",
-    "awaySeen",
-    "awaySquad",
-    "awayTeamName",
-    "competition",
-    "createdDateTime",
-    "homeCoach",
-    "homeScore",
-    "homeSeen",
-    "homeSquad",
-    "homeTeamName",
-    "id",
-    "startDate",
-    "status",
-    "type"
-   ]
+   "total": 12,
+   "count": 0
+  },
+  {
+   "route": "/matches/feed",
+   "params": {
+    "squadIds": 22,
+    "limit": 25
+   },
+   "total": 12,
+   "count": 0
+  },
+  {
+   "route": "/clubs/7/matches",
+   "params": null,
+   "error": "MFL returned HTTP 404 for /clubs/7/matches."
+  },
+  {
+   "route": "/clubs/7/matches/history",
+   "params": null,
+   "error": "MFL returned HTTP 404 for /clubs/7/matches/history."
+  },
+  {
+   "route": "/clubs/7/schedule",
+   "params": null,
+   "error": "MFL returned HTTP 404 for /clubs/7/schedule."
+  },
+  {
+   "route": "/matches/feed",
+   "params": {
+    "clubIds": 7,
+    "limit": 25
+   },
+   "total": 12,
+   "count": 0
   }
  ],
  "club": {
@@ -40,198 +61,5 @@
  "squad_ids": [
   22
  ],
- "matches": [
-  {
-   "id": 3519622,
-   "status": "LIVE",
-   "date": 1797715500000,
-   "competition": "Bronze – League 13",
-   "home": {
-    "name": "San Francisco MFC",
-    "club_id": 4005,
-    "score": 0
-   },
-   "away": {
-    "name": "Fuerza Quindío",
-    "club_id": 5121,
-    "score": 0
-   }
-  },
-  {
-   "id": 3519593,
-   "status": "LIVE",
-   "date": 1797715500000,
-   "competition": "Bronze – League 15",
-   "home": {
-    "name": "Derbyshire Rams FC",
-    "club_id": 4430,
-    "score": 0
-   },
-   "away": {
-    "name": "Blue Crystal FC",
-    "club_id": 3971,
-    "score": 0
-   }
-  },
-  {
-   "id": 3519577,
-   "status": "LIVE",
-   "date": 1797715500000,
-   "competition": "Bronze – League 14",
-   "home": {
-    "name": "Backpack MFC 13",
-    "club_id": 13,
-    "score": 0
-   },
-   "away": {
-    "name": "Bollywood MFC",
-    "club_id": 5462,
-    "score": 0
-   }
-  },
-  {
-   "id": 3518064,
-   "status": "LIVE",
-   "date": 1797715500000,
-   "competition": "Bronze – League 16",
-   "home": {
-    "name": "Setif Gunners",
-    "club_id": 701,
-    "score": 0
-   },
-   "away": {
-    "name": "Music City MFC",
-    "club_id": 922,
-    "score": 0
-   }
-  },
-  {
-   "id": 3496931,
-   "status": "LIVE",
-   "date": 1797715500000,
-   "competition": "Bronze – League 16",
-   "home": {
-    "name": "Deportista de Quito",
-    "club_id": 2001,
-    "score": 0
-   },
-   "away": {
-    "name": "HCMC Cable Guys DFC",
-    "club_id": 5539,
-    "score": 0
-   }
-  },
-  {
-   "id": 3496891,
-   "status": "LIVE",
-   "date": 1797715500000,
-   "competition": "Bronze – League 16",
-   "home": {
-    "name": "MSC Leonding",
-    "club_id": 3405,
-    "score": 0
-   },
-   "away": {
-    "name": "New Saints MFC",
-    "club_id": 772,
-    "score": 0
-   }
-  },
-  {
-   "id": 3496849,
-   "status": "LIVE",
-   "date": 1797715500000,
-   "competition": "Bronze – League 16",
-   "home": {
-    "name": "Rossonero Mamba MFC",
-    "club_id": 2044,
-    "score": 0
-   },
-   "away": {
-    "name": "TATOS RED ROOS",
-    "club_id": 5825,
-    "score": 0
-   }
-  },
-  {
-   "id": 3496836,
-   "status": "LIVE",
-   "date": 1797715500000,
-   "competition": "Bronze – League 16",
-   "home": {
-    "name": "AVT Verona Lions",
-    "club_id": 764,
-    "score": 0
-   },
-   "away": {
-    "name": "Monkeydonna's MFC",
-    "club_id": 6735,
-    "score": 0
-   }
-  },
-  {
-   "id": 3496816,
-   "status": "LIVE",
-   "date": 1797715500000,
-   "competition": "Bronze – League 13",
-   "home": {
-    "name": "MFC Sidewinder Strikers",
-    "club_id": 45,
-    "score": 0
-   },
-   "away": {
-    "name": "AVT Auckland United",
-    "club_id": 5948,
-    "score": 0
-   }
-  },
-  {
-   "id": 3496804,
-   "status": "LIVE",
-   "date": 1797715500000,
-   "competition": "Bronze – League 15",
-   "home": {
-    "name": "RISU MERCEDES",
-    "club_id": 10,
-    "score": 0
-   },
-   "away": {
-    "name": "Kumba United FC",
-    "club_id": 334,
-    "score": 0
-   }
-  },
-  {
-   "id": 3496789,
-   "status": "LIVE",
-   "date": 1797715500000,
-   "competition": "Bronze – League 14",
-   "home": {
-    "name": "Miraflores FC",
-    "club_id": 1813,
-    "score": 0
-   },
-   "away": {
-    "name": "Edinburgh Castle MFC",
-    "club_id": 1655,
-    "score": 0
-   }
-  },
-  {
-   "id": 3496771,
-   "status": "LIVE",
-   "date": 1797715500000,
-   "competition": "Bronze – League 13",
-   "home": {
-    "name": "MFG Chartres",
-    "club_id": 5724,
-    "score": 0
-   },
-   "away": {
-    "name": "Odessa Ducks",
-    "club_id": 695,
-    "score": 0
-   }
-  }
- ]
+ "matches": []
 }
