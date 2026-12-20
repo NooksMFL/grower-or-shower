@@ -1,83 +1,28 @@
 {
- "checked_at": "2026-12-19T22:10:51.470232+00:00",
- "club_kits": [
-  {
-   "type": "HOME",
-   "image": "https://d13e14gtps4iwl.cloudfront.net/u/clubs/7/kit-home.webp?t=1763094141077}",
-   "primaryColor": "#291d18",
-   "secondaryColor": "#b02944"
-  },
-  {
-   "type": "AWAY",
-   "image": "https://d13e14gtps4iwl.cloudfront.net/u/clubs/7/kit-away.webp?t=1763094141474}",
-   "primaryColor": "#d99840",
-   "secondaryColor": "#4fb934"
-  }
- ],
- "kits": [
-  {
-   "type": "HOME",
-   "image": "https://d13e14gtps4iwl.cloudfront.net/u/clubs/7/kit-home.webp?t=1763094141077}",
-   "configuration": {
-    "v": 1,
-    "base": {
-     "color": "#eb144c"
-    },
-    "trim": {
-     "color": "#14f503"
-    },
-    "accent": {
-     "color": "#000000"
-    },
-    "pattern": {
-     "type": "gradient",
-     "effects": {
-      "ripple": {
-       "amplitude": 7
-      }
-     },
-     "opacity": 1,
-     "midpoint": 0.73
-    },
-    "shoulder": {
-     "color": "#000000"
-    },
-    "supplier": {
-     "logo": "mynt",
-     "color": "#fcdc00"
-    }
+ "checked_at": "2026-12-20T17:08:37.392730+00:00",
+ "schedule": {
+  "stages": [
+   1,
+   {
+    "id": 0,
+    "type": "GROUPS",
+    "name": "Standings",
+    "groups": [
+     1,
+     {
+      "id": "int",
+      "name": "str",
+      "nbMembers": "int",
+      "members": "list",
+      "rounds": "list"
+     }
+    ]
    }
-  },
-  {
-   "type": "AWAY",
-   "image": "https://d13e14gtps4iwl.cloudfront.net/u/clubs/7/kit-away.webp?t=1763094141474}",
-   "configuration": {
-    "v": 1,
-    "base": {
-     "color": "#fee205"
-    },
-    "trim": {
-     "color": "#1ceb14"
-    },
-    "accent": {
-     "color": "#eb144c"
-    },
-    "pattern": {
-     "type": "gradient",
-     "opacity": 1,
-     "midpoint": 0.47
-    },
-    "shoulder": {
-     "color": "#eb9414"
-    },
-    "supplier": {
-     "logo": "mynt",
-     "color": "#eb144c"
-    }
-   }
-  }
- ],
- "match_error": "MFLError: MFL returned HTTP 404 for /matches/3500954.",
- "goals": [],
- "status": null
+  ],
+  "v": 281
+ },
+ "results": [
+  0,
+  null
+ ]
 }
