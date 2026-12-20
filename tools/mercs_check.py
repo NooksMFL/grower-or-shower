@@ -16,6 +16,12 @@ for key, path in (("schedule", "/competitions/22384"), ("results", "/competition
     try:
         d = c.get(path)
         out[key] = shape(d.get("schedule") if key == "schedule" else d)
+        if key == "schedule":
+            g = d["schedule"]["stages"][0]["groups"][0]
+            out["members_first"] = g["members"][:2]
+            out["round0_raw"] = g["rounds"][0]
+            out["round4_raw"] = g["rounds"][4] if len(g["rounds"]) > 4 else None
+            out["nb_rounds"] = len(g["rounds"])
     except Exception as e:
         out[key + "_error"] = f"{type(e).__name__}: {e}"
 os.makedirs("research", exist_ok=True)
