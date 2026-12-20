@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-20T17:08:37.392730+00:00",
+ "checked_at": "2026-12-20T17:09:19.645791+00:00",
  "schedule": {
   "stages": [
    1,
@@ -21,6 +21,261 @@
   ],
   "v": 281
  },
+ "members_first": [
+  {
+   "clubId": 7,
+   "wins": 3,
+   "draws": 0,
+   "losses": 1,
+   "points": 9,
+   "goals": 7,
+   "goalsAgainst": 3,
+   "lastMatches": [
+    {
+     "matchId": 3500954,
+     "homeScore": 1,
+     "awayScore": 0,
+     "opponentId": 5628,
+     "startDate": 1797717600000,
+     "side": "away"
+    },
+    {
+     "matchId": 3500910,
+     "homeScore": 2,
+     "awayScore": 1,
+     "opponentId": 7322,
+     "startDate": 1797631200000,
+     "side": "home"
+    },
+    {
+     "matchId": 3500792,
+     "homeScore": 4,
+     "awayScore": 1,
+     "opponentId": 339,
+     "startDate": 1797544800000,
+     "side": "home"
+    },
+    {
+     "matchId": 3500747,
+     "homeScore": 0,
+     "awayScore": 1,
+     "opponentId": 160,
+     "startDate": 1797458400000,
+     "side": "away"
+    }
+   ]
+  },
+  {
+   "clubId": 160,
+   "wins": 3,
+   "draws": 0,
+   "losses": 1,
+   "points": 9,
+   "goals": 7,
+   "goalsAgainst": 3,
+   "lastMatches": [
+    {
+     "matchId": 3500969,
+     "homeScore": 0,
+     "awayScore": 2,
+     "opponentId": 57,
+     "startDate": 1797717600000,
+     "side": "away"
+    },
+    {
+     "matchId": 3500872,
+     "homeScore": 3,
+     "awayScore": 1,
+     "opponentId": 339,
+     "startDate": 1797631200000,
+     "side": "home"
+    },
+    {
+     "matchId": 3500806,
+     "homeScore": 2,
+     "awayScore": 1,
+     "opponentId": 265,
+     "startDate": 1797544800000,
+     "side": "home"
+    },
+    {
+     "matchId": 3500747,
+     "homeScore": 0,
+     "awayScore": 1,
+     "opponentId": 7,
+     "startDate": 1797458400000,
+     "side": "home"
+    }
+   ]
+  }
+ ],
+ "round0_raw": {
+  "name": "Matchday 1",
+  "matches": [
+   {
+    "startDate": 1797458400000,
+    "matchId": 3500685,
+    "homeClubId": 265,
+    "awayClubId": 134,
+    "status": "ENDED",
+    "homeScore": 0,
+    "homePenaltyScore": null,
+    "awayScore": 3,
+    "awayPenaltyScore": null,
+    "homeSeen": true,
+    "awaySeen": true
+   },
+   {
+    "startDate": 1797458400000,
+    "matchId": 3500699,
+    "homeClubId": 5628,
+    "awayClubId": 339,
+    "status": "ENDED",
+    "homeScore": 3,
+    "homePenaltyScore": null,
+    "awayScore": 0,
+    "awayPenaltyScore": null,
+    "homeSeen": false,
+    "awaySeen": false
+   },
+   {
+    "startDate": 1797458400000,
+    "matchId": 3500714,
+    "homeClubId": 57,
+    "awayClubId": 7322,
+    "status": "ENDED",
+    "homeScore": 1,
+    "homePenaltyScore": null,
+    "awayScore": 0,
+    "awayPenaltyScore": null,
+    "homeSeen": false,
+    "awaySeen": true
+   },
+   {
+    "startDate": 1797458400000,
+    "matchId": 3500729,
+    "homeClubId": 707,
+    "awayClubId": 2345,
+    "status": "ENDED",
+    "homeScore": 8,
+    "homePenaltyScore": null,
+    "awayScore": 0,
+    "awayPenaltyScore": null,
+    "homeSeen": false,
+    "awaySeen": false
+   },
+   {
+    "startDate": 1797458400000,
+    "matchId": 3500742,
+    "homeClubId": 5567,
+    "awayClubId": 392,
+    "status": "ENDED",
+    "homeScore": 0,
+    "homePenaltyScore": null,
+    "awayScore": 0,
+    "awayPenaltyScore": null,
+    "homeSeen": true,
+    "awaySeen": true
+   },
+   {
+    "startDate": 1797458400000,
+    "matchId": 3500747,
+    "homeClubId": 160,
+    "awayClubId": 7,
+    "status": "ENDED",
+    "homeScore": 0,
+    "homePenaltyScore": null,
+    "awayScore": 1,
+    "awayPenaltyScore": null,
+    "homeSeen": true,
+    "awaySeen": true
+   }
+  ]
+ },
+ "round4_raw": {
+  "name": "Matchday 5",
+  "matches": [
+   {
+    "startDate": 1797804000000,
+    "matchId": 3500999,
+    "homeClubId": 134,
+    "awayClubId": 7,
+    "status": "PLANNED",
+    "homeScore": 0,
+    "homePenaltyScore": null,
+    "awayScore": 0,
+    "awayPenaltyScore": null,
+    "homeSeen": false,
+    "awaySeen": false
+   },
+   {
+    "startDate": 1797804000000,
+    "matchId": 3501013,
+    "homeClubId": 160,
+    "awayClubId": 392,
+    "status": "PLANNED",
+    "homeScore": 0,
+    "homePenaltyScore": null,
+    "awayScore": 0,
+    "awayPenaltyScore": null,
+    "homeSeen": false,
+    "awaySeen": false
+   },
+   {
+    "startDate": 1797804000000,
+    "matchId": 3501027,
+    "homeClubId": 5567,
+    "awayClubId": 2345,
+    "status": "PLANNED",
+    "homeScore": 0,
+    "homePenaltyScore": null,
+    "awayScore": 0,
+    "awayPenaltyScore": null,
+    "homeSeen": false,
+    "awaySeen": false
+   },
+   {
+    "startDate": 1797804000000,
+    "matchId": 3501041,
+    "homeClubId": 707,
+    "awayClubId": 7322,
+    "status": "PLANNED",
+    "homeScore": 0,
+    "homePenaltyScore": null,
+    "awayScore": 0,
+    "awayPenaltyScore": null,
+    "homeSeen": false,
+    "awaySeen": false
+   },
+   {
+    "startDate": 1797804000000,
+    "matchId": 3501052,
+    "homeClubId": 57,
+    "awayClubId": 339,
+    "status": "PLANNED",
+    "homeScore": 0,
+    "homePenaltyScore": null,
+    "awayScore": 0,
+    "awayPenaltyScore": null,
+    "homeSeen": false,
+    "awaySeen": false
+   },
+   {
+    "startDate": 1797804000000,
+    "matchId": 3501066,
+    "homeClubId": 5628,
+    "awayClubId": 265,
+    "status": "PLANNED",
+    "homeScore": 0,
+    "homePenaltyScore": null,
+    "awayScore": 0,
+    "awayPenaltyScore": null,
+    "homeSeen": false,
+    "awaySeen": false
+   }
+  ]
+ },
+ "nb_rounds": 22,
  "results": [
   0,
   null
