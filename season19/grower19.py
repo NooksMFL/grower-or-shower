@@ -129,12 +129,13 @@ def leaderboard(state):
     for row in state['players'].values():
         d=gains(row);total=sum(d[f] for f in ATTRS) if all(d[f] is not None for f in ATTRS) else None
         rows.append({**row,'gains':d,'total':total})
-    rows.sort(key=lambda r:(r['total'] is None,-(r['total'] or 0),r['entrant'].casefold()))
+    rows.sort(key=lambda r:(r['gains']['overall'] is None, -(r['gains']['overall'] or 0), r['total'] is None, -(r['total'] or 0), r['entrant'].casefold()))
     previous=None;rank=0
     for i,r in enumerate(rows,1):
-        if r['total'] is None:r['rank']=None;continue
-        if r['total']!=previous:rank=i
-        r['rank']=rank;previous=r['total']
+        if r['gains']['overall'] is None or r['total'] is None:r['rank']=None;continue
+        score=(r['gains']['overall'],r['total'])
+        if score!=previous:rank=i
+        r['rank']=rank;previous=score
     return rows
 
 def collect(state,fetch=fetch_player,delay=.6,fetch_matches=None):
@@ -222,3 +223,4 @@ if __name__=='__main__':main()
 
 
 # Requested refresh: 2026-12-21 21:11:34 UTC
+

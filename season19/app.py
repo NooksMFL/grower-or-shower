@@ -16,6 +16,8 @@ import importlib
 # Streamlit reruns the page but caches imported modules across GitHub deploys.
 # Reload the small data module so updated UI and helpers stay in step.
 importlib.reload(g)
+import grower19_view as results_view
+importlib.reload(results_view)
 
 st.set_page_config(page_title='Grower or Shower · Season 19',page_icon='🌱',layout='wide')
 def setting(k):
@@ -80,18 +82,10 @@ if state.get('errors'):st.warning('The latest update did not finish. Previous va
 table,cards,rules,organise=st.tabs(['Leaderboard','Player cards','How it works','Organiser'])
 with table:
     st.caption('Attributes show the current value followed by the gain. Match stats cover Season 19 league and cup only; a dash means not yet checked.')
-    st.caption('Ranked by total change across pace, shooting, passing, dribbling, defence and physical. Equal totals share a place. Prize rules are awaiting confirmation.')
+    st.caption('Ranked by OVR gain, then total attribute gain. Matching scores share a place. On mobile, tap a player for attributes and match stats.')
     if not rows:st.html('<div class="empty"><h2>A fresh start for Season 19</h2><p>Entries will appear here once the organiser adds the players.</p></div>')
     else:
-        heads=['Place','Entrant','Player / match stats','Position','Age','OVR','OVR gain','Total gain','PAC','SHO','PAS','DRI','DEF','PHY']
-        body=''
-        for r in rows:
-            p=r['profile'];d=r['gains']
-            pid=r['player_id']
-            identity=f'<div class="identity"><img class="face" src="https://d13e14gtps4iwl.cloudfront.net/players/v2/{pid}/photo.webp" alt="{esc(p["player"])}"><div><a target="_blank" rel="noopener" href="https://app.playmfl.com/players/{pid}">{esc(p["player"])}</a><div class="matchline">{matchline(r)}</div></div></div>'
-            cells=[str(r['rank'] or '—'),esc(r['entrant']),identity,esc(p.get('positions') or '—'),esc(shown(p.get('age'))),str(p['overall']),f'<span class="ovr-gain">{esc(delta(d["overall"]))}</span>',f'<span class="score">{esc(delta(r["total"]))}</span>']+[attribute(p.get(f),d[f]) for f in g.ATTRS]
-            body+='<tr>'+''.join('<td>'+x+'</td>' for x in cells)+'</tr>'
-        st.html('<div class="scroll"><table><thead><tr>'+''.join('<th>'+x+'</th>' for x in heads)+'</tr></thead><tbody>'+body+'</tbody></table></div>')
+        st.html(results_view.leaderboard_html(rows))
         output=io.StringIO();w=csv.writer(output);w.writerow(['Place','Entrant','Player','Position','Age','OVR','OVR gain','Total gain']+[f.upper()+' current' for f in g.ATTRS]+[f.upper()+' gain' for f in g.ATTRS]+['Appearances','Goals','Assists','Minutes','Average rating'])
         for r in rows:
             match=g.performance(r.get('records'))
@@ -107,9 +101,9 @@ with cards:
             st.html(f'<div class="card"><div class="eyebrow">{esc(r["entrant"])}</div><div class="player"><img src="https://d13e14gtps4iwl.cloudfront.net/players/v2/{pid}/photo.webp" alt=""><div><h3>{esc(p["player"])}</h3><div class="muted">{esc(p.get("positions",""))} · {esc(shown(p.get("age")))} years · {esc(p.get("club", ""))}</div><div class="ovr-gain">{esc(delta(d["overall"]))} <small style="font-size:13px">OVR</small></div><span class="score">{esc(delta(r["total"]))} total attributes</span></div></div><div class="stats">{stats}</div><div class="matchline">Season 19 league + cup<br>{matchline(r)}<br>{esc(shown(g.performance(r.get("records"))["minutes"]))} minutes · Checked {esc(stamp(r.get("records_at")))}</div><p class="muted">Starting values saved: {esc(stamp(r["baseline_at"]))}<br>Player checked: {esc(stamp(r.get("profile_at")))}</p></div>')
 with rules:
     st.markdown('''### Follow the growth
-Each player starts with a saved set of attributes. The leaderboard adds their changes in **pace, shooting, passing, dribbling, defence and physical**. Overall rating is shown separately and is not counted again.
+Each player starts with a saved set of attributes. The leaderboard ranks **overall rating gain first**, then total change in pace, shooting, passing, dribbling, defence and physical. Overall gain is not added to the attribute total.
 
-Players with the same total share a place. Negative changes are included. Starting values stay fixed during updates.
+Players with the same OVR gain and attribute total share a place. Negative changes are included. Starting values stay fixed during updates.
 
 ### Season 19 entries
 This is a new competition. Season 18 entrants and results have not been carried across. Starting values are captured when the organiser adds an entry; the exact time appears on its card.
@@ -153,4 +147,5 @@ with organise:
             st.subheader('Keep a backup')
             download('Download Season 19 backup','grower-season19-backup.json',json.dumps(state,ensure_ascii=False,indent=2),'application/json')
             st.caption('GitHub also keeps every saved version. Starting values cannot be edited or reset from this page.')
+
 
