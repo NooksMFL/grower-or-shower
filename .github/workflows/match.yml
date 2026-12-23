@@ -1,0 +1,29 @@
+name: Match report export
+on:
+  push:
+    branches: [mercs-squad-s19]
+    paths: ['.github/workflows/match.yml']
+permissions:
+  contents: write
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > /tmp/m.py <<'PYEOF'
+          import json
+          exec(open('tools/mercs_scan.py').read().split('out={}')[0])
+          o={}
+          for p in ['matches/3501213','matches/3501213/report','matches/3501213/stats','matches/3501213/events','matches/3501213/players']:
+              try: o[p]=get(p)
+              except Exception as e: o[p]=str(e)
+          json.dump(o,open('research_match.json','w'))
+          PYEOF
+          python /tmp/m.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add research_match.json
+          git commit -m 'Match export 3501213' || true
+          git pull --rebase origin mercs-squad-s19 && git push origin HEAD:mercs-squad-s19
