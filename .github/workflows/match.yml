@@ -16,14 +16,21 @@ jobs:
           import json
           exec(open('tools/mercs_scan.py').read().split('out={}')[0])
           o={}
-          for p in ['matches/3501213','matches/3501213/report','matches/3501213/stats','matches/3501213/events','matches/3501213/players']:
-              try: o[p]=get(p)
+          for p in ['matches/3501213/lineups','clubs/5567/players']+['players/%d'%i for i in [374305, 5599, 285944, 199172, 163520, 56994, 98355, 286239, 163882, 5834, 164247, 17871, 225637, 26183, 56989, 374934, 24020, 16525, 374512, 43170, 5688, 129796, 196012, 17910, 351449, 67349, 374721, 160935, 6162]]:
+              try:
+                  x=get(p)
+                  if p.startswith('players/'):
+                      x=x.get('player',x) if isinstance(x,dict) else x
+                      x={k:x.get(k) for k in ('id','firstName','lastName','overall','positions')} if isinstance(x,dict) else x
+                      try: x['club']=get(p)['player']['activeContract']['club']['name']
+                      except Exception: pass
+                  o[p]=x
               except Exception as e: o[p]=str(e)
-          json.dump(o,open('research_match.json','w'))
+          json.dump(o,open('research_match2.json','w'))
           PYEOF
           python /tmp/m.py
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add research_match.json
-          git commit -m 'Match export 3501213' || true
+          git add research_match2.json
+          git commit -m 'Match export names' || true
           git pull --rebase origin mercs-squad-s19 && git push origin HEAD:mercs-squad-s19
