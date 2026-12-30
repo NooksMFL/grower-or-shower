@@ -8,7 +8,7 @@ permissions:
 jobs:
   x:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -16,35 +16,16 @@ jobs:
           import json
           exec(open('tools/mercs_scan.py').read().split('out={}')[0])
           o={}
-          for p in ['clubs/5567/competitions','clubs/5567/competitions?limit=100','clubs/5567/matches?limit=200','clubs/5567']:
-              try: o[p]=get(p)
+          for p in ['players/%d/competitions'%i for i in [78623, 201012, 56988, 217612, 229353, 5357, 47578, 261, 114962, 6063, 43175, 293275, 6088, 5877, 196289, 353115, 186539, 205241, 374753, 160592, 180582]]:
+              try:
+                  x=get(p)
+                  o[p]=x
               except Exception as e: o[p]=str(e)
-          cids=set()
-          x=o.get('clubs/5567/competitions?limit=100')
-          if not isinstance(x,list): x=o.get('clubs/5567/competitions')
-          def rows(x): return x if isinstance(x,list) else (x.get('competitions') or x.get('data') or []) if isinstance(x,dict) else []
-          for c in rows(x):
-              try:
-                  if c.get('startingDate',0)>=1767225600000: cids.add(c['id'])
-              except Exception: pass
-          res=[]
-          for cid in cids:
-              try:
-                  comp=get('competitions/%d'%cid)
-                  for st in (comp.get('schedule') or {}).get('stages') or []:
-                      for gr in st.get('groups') or []:
-                          for r in gr.get('rounds') or []:
-                              for m in r.get('matches') or []:
-                                  if 5567 in (m.get('homeClubId'),m.get('awayClubId')) and m.get('status')=='ENDED':
-                                      res.append({k:m.get(k) for k in ('matchId','homeClubId','awayClubId','startDate','homeScore','awayScore')}|{'comp':comp.get('name'),'cid':cid})
-              except Exception as e: res.append({'err':str(e),'cid':cid})
-          o['res']=res
-          o['comps']=[{k:c.get(k) for k in ('id','name','startingDate','status')} for c in rows(x)]
-          json.dump(o,open('research_csk2.json','w'),ensure_ascii=True)
+          json.dump(o,open('research_mid.json','w'))
           PYEOF
           python /tmp/m.py
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add research_csk2.json
-          git commit -m 'CSK year export' || true
+          git add research_mid.json
+          git commit -m 'Mid-season stats export' || true
           git pull --rebase origin mercs-squad-s19 && git push origin HEAD:mercs-squad-s19
