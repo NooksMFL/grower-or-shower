@@ -19,7 +19,8 @@ jobs:
           for p in ['players/%d/competitions'%i for i in [78623, 201012, 56988, 217612, 229353, 5357, 47578, 261, 114962, 6063, 43175, 293275, 6088, 5877, 196289, 353115, 186539, 205241, 374753, 160592, 180582]]:
               try:
                   x=get(p)
-                  o[p]=x
+                  x=x if isinstance(x,list) else (x.get('data') or x.get('items') or [])
+                  o[p]=[dict({kk:vv for kk,vv in e.items() if kk!='competition'},cid=e['competition']['id']) for e in x if isinstance(e,dict) and (e.get('competition') or {}).get('id') in (22384,23049)]
               except Exception as e: o[p]=str(e)
           json.dump(o,open('research_mid.json','w'))
           PYEOF
@@ -27,5 +28,5 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add research_mid.json
-          git commit -m 'Mid-season stats export' || true
+          git commit -m 'Mid-season stats slim' || true
           git pull --rebase origin mercs-squad-s19 && git push origin HEAD:mercs-squad-s19
